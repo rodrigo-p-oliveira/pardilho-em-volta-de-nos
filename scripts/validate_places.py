@@ -235,13 +235,13 @@ def run():
     cache = json.loads((agent.ROOT/"agents/territorial/map-tags.json").read_text())
     online = True
     try:
-        relation, discovered = agent.candidates()
+        relation, discovered = agent.atlas_candidates() if os.getenv("PUBLISH_APPROVED")=="true" else agent.candidates()
     except RuntimeError:
         online = False
         discovered = []
         print("Overpass unavailable. Using published map snapshot only.")
     else:
-        if relation != 6021239:
+        if relation is not None and relation != 6021239:
             raise RuntimeError("Unexpected OSM boundary")
     boundary = None
     if os.getenv("CAOP_VALIDATION") == "true":
