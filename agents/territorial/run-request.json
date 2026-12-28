@@ -1,0 +1,5 @@
+{
+  "request_id": "initial-resilience-test-20261228",
+  "requested_mode": "discover",
+  "reason": "Validate smaller batches and transient retries"
+}
