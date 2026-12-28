@@ -165,6 +165,10 @@ def evaluate(places, queue, opinions, boundary=None):
         if boundary is not None and (xy := point(p["Latitude"], p["Longitude"])):
             from scripts.caop_boundary import classify
             location = classify(boundary, *xy)
+            if location != "Interior" and p["Categoria"] == "Ria e natureza" and OSM.fullmatch(url):
+                from scripts.caop_boundary import intersects_natural
+                if intersects_natural(boundary, url):
+                    location = "Interior"
             result["Por verificar"] += " · DGT: " + location + " (versão por confirmar)"
             opinion = opinions.get(p["ID"]) or {}
             if (location == "Interior" and not any(x not in ("Categoria divergente",) for x in result["Divergências"].split(" · ") if x) and not dup
@@ -239,6 +243,19 @@ def run():
     else:
         if relation != 6021239:
             raise RuntimeError("Unexpected OSM boundary")
+    boundary = None
+    if os.getenv("CAOP_VALIDATION") == "true":
+        from scripts.caop_boundary import load_boundary
+        try:
+            boundary = load_boundary()
+        except Exception:
+            print("Official boundary unavailable; no geographic attestation granted.")
+    original = {p["ID"]:dict(p) for p in places}
+    autonomous = os.getenv("PUBLISH_APPROVED") == "true"
+    added = 0
+    if autonomous:
+        from scripts.autonomous_places import add_candidates
+        added = add_candidates(places, discovered, boundary)
     live = {x["source_url"]:x for x in discovered}
     # This first batch is always the entire public map, independent of Sheets.
     items = []
@@ -271,17 +288,15 @@ def run():
     print("Map votes: "+json.dumps(public_votes,separators=(",",":")))
     answers = {k:answers.get(n if n is not None else k) for k,n in links.items()}
     answers = {k:v for k,v in answers.items() if v}
-    boundary = None
-    if os.getenv("CAOP_VALIDATION") == "true":
-        from scripts.caop_boundary import load_boundary
-        try:
-            boundary = load_boundary()
-        except Exception:
-            print("Official boundary unavailable; no geographic attestation granted.")
     geocoded = 0
     if boundary is not None and os.getenv("RESEARCH_VALIDATION") == "true":
         from scripts.geocode_places import fill_missing
         geocoded = fill_missing(places, boundary)
+    if autonomous:
+        for p in places:
+            opinion = answers.get(p["ID"], {})
+            if opinion.get("risk") == "clear" and opinion.get("category") in CATEGORIES and p["Validação"] != "Rejeitado":
+                p["Categoria"] = CATEGORIES[opinion["category"]]
     results = evaluate(places, queue, answers, boundary)
     if os.getenv("RESEARCH_VALIDATION") == "true":
         from scripts.research_places import fetch_sources, investigate
@@ -297,11 +312,13 @@ def run():
              "without_ai":len(results)-len(answers), "api_calls":classifier.calls,
              "failure":failed, "decisions":dict(Counter(r["Decisão proposta"] for r in results)),
              "conflicts":sum(bool(r["Divergências"]) for r in results),
-             "published":0, "sheet_writes":0, "geocoded":geocoded}
+             "published":0, "sheet_writes":0, "geocoded":geocoded, "discovered_new":added}
     if not failed and answers and os.getenv("WRITE_VALIDATION") == "true":
         from scripts.write_validation import write_results
         stats["sheet_writes"] = write_results(results, stats["date"])
-    if not failed and len(answers) == len(places) and os.getenv("PUBLISH_APPROVED") == "true":
+    if not failed and autonomous:
+        from scripts.autonomous_places import persist
+        stats["new_records"], stats["updated_cells"] = persist(places, results, original)
         from scripts.publish_places import publish
         stats["published"] = publish(agent.ROOT/"docs/pardilho.json", places, results)
     out=agent.ROOT/"agent-output"
