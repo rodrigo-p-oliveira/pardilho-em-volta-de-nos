@@ -92,7 +92,7 @@ def assess(p, proposals, ai, duplicate=False, *, evidence=None, today=None):
         other = point(q["Latitude proposta"], q["Longitude proposta"])
         if xy and other:
             gap = max(gap or 0, round(metres(xy, other)))
-            if gap:
+            if gap > 50:
                 conflicts.append("Pontos diferentes")
         elif xy or other:
             conflicts.append("Coordenadas por conciliar")
@@ -167,10 +167,10 @@ def evaluate(places, queue, opinions, boundary=None):
             location = classify(boundary, *xy)
             result["Por verificar"] += " · DGT: " + location + " (versão por confirmar)"
             opinion = opinions.get(p["ID"]) or {}
-            if (location == "Interior" and not result["Divergências"] and not dup
+            if (location == "Interior" and not any(x not in ("Categoria divergente",) for x in result["Divergências"].split(" · ") if x) and not dup
                     and opinion.get("risk") == "clear" and opinion.get("category") in CATEGORIES
                     and (OSM.fullmatch(url) or url in DIRECTORIES)
-                    and p["Estado"] == "Ativo" and p["Validação"] != "Rejeitado"):
+                    and p["Estado"] != "Encerrado" and p["Validação"] != "Rejeitado"):
                 result["Decisão proposta"] = APPROVE
                 result["Análise IA"] += " · Aprovação editorial comunitária; não constitui certificação oficial."
             if location != "Interior":
