@@ -259,6 +259,9 @@ def run():
              "failure":failed, "decisions":dict(Counter(r["Decisão proposta"] for r in results)),
              "conflicts":sum(bool(r["Divergências"]) for r in results),
              "published":0, "sheet_writes":0}
+    if not failed and answers and os.getenv("WRITE_VALIDATION") == "true":
+        from scripts.write_validation import write_results
+        stats["sheet_writes"] = write_results(results, stats["date"])
     out=agent.ROOT/"agent-output"
     out.mkdir(exist_ok=True)
     (out/"validation-summary.json").write_text(json.dumps(stats,ensure_ascii=False,indent=2))
