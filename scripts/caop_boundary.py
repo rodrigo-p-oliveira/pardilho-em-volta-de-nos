@@ -31,3 +31,20 @@ def classify(geometry, lat, lon):
     if geometry.boundary.distance(p) < 0.0001:
         return "Fronteiriço"
     return "Interior" if geometry.contains(p) else "Exterior"
+
+
+def intersects_natural(boundary, url):
+    from scripts.territorial_agent import overpass
+    from shapely.geometry import LineString
+    import re
+    match = re.fullmatch(r"https://www\.openstreetmap\.org/way/([0-9]+)",url)
+    if not match:
+        return False
+    try:
+        records = overpass(f'[out:json][timeout:15];way({match.group(1)});out geom;')
+        if len(records) != 1:
+            return False
+        coords = [(p["lon"],p["lat"]) for p in records[0]["geometry"]]
+        return len(coords)>1 and boundary.intersection(LineString(coords)).length > 0
+    except (RuntimeError, ValueError, KeyError, TypeError):
+        return False
