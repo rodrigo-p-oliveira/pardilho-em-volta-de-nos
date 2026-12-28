@@ -1,5 +1,5 @@
 ;(()=>{
-const colors={'Ria e natureza':'#326781','Cafés':'#9a491d','Restaurantes':'#bb361c','Empresas':'#4a465f','Serviços e ensino':'#38564a','Património':'#806023','Cultura e desporto':'#616631','Saúde e apoio':'#8c4059'}
+const colors={'Comércio':'#83512f','Alojamento':'#895870','Infraestruturas':'#536273','Ria e natureza':'#326781','Cafés':'#9a491d','Restaurantes':'#bb361c','Empresas':'#4a465f','Serviços e ensino':'#38564a','Património':'#806023','Cultura e desporto':'#616631','Saúde e apoio':'#8c4059'}
 const styles={
  field:['#e4e6d1'],green:['#cbd8b8'],industry:['#e4dcd1'],water:['#a4cadc'],
  stream:['#8db8ce',1.25],canal:['#74a6c0',3],path:['#c6bea9',1.2,'4 4'],road:['#c8b99f',3],main:['#bc9971',5],border:['#756a58',1.3,'5 7']
@@ -13,16 +13,44 @@ window.openAtlas=async root=>{
  window.closeAtlas=()=>{dead=true;map?.remove()}
  root.innerHTML=`<aside><h1>Explorar Pardilhó</h1>
  <input type="search" placeholder="Procurar ruas e locais" aria-label="Procurar ruas e locais">
- <select aria-label="Filtrar por categoria"><option value="">Todas as categorias</option>${Object.keys(colors).map(c=>'<option>'+c+'</option>').join('')}<option>Ruas</option></select>
+ <details class="atlasCats"><summary>Todas as categorias</summary><div role="group" aria-label="Categorias"><button type="button">Todas as categorias</button></div></details>
  <div class="summary" aria-live="polite">A carregar…</div><div class="results"></div></aside>
  <section class="canvas"><div id="geo" aria-label="Mapa interativo de Pardilhó"></div>
  <button class="reset">Ver freguesia</button></section>
  <div class="note">A cartografia e o limite da freguesia seguem o OpenStreetMap. Alguns locais podem ter mudado. As fichas sem coordenadas indicam apenas a morada. <a href="./pardilho.json" download>Dados do mapa</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap, ODbL</a> · <a href="https://cm-estarreja.pt/onde_comer">Município</a> · <a href="https://www.carnavalestarreja.pt/onde_comer">Carnaval de Estarreja</a></div>`
- const get=s=>root.querySelector(s),input=get('input'),filter=get('select'),result=get('.results')
+ const get=s=>root.querySelector(s),input=get('input'),filter=get('.atlasCats'),result=get('.results')
  try{
  const {features,places:basePlaces,labels}=cache??=await fetch('./pardilho.json').then(r=>r.json())
  if(dead)return
  const places=basePlaces.map(p=>({...p}))
+ const chosen=new Set(),caption=filter.querySelector('summary'),menu=filter.querySelector('div')
+ for(const p of places)if(p.cat==='Cafés e pastelarias')p.cat='Cafés'
+ const categories=[...new Set(places.map(p=>p.cat))].sort((a,b)=>a.localeCompare(b,'pt')).concat('Ruas')
+ for(const c of categories){
+  const label=document.createElement('label'),box=document.createElement('input')
+  box.type='checkbox'
+  label.append(box,c)
+  menu.append(label)
+  box.onchange=()=>{if(box.checked)chosen.add(c);else chosen.delete(c);applyCats()}
+ }
+ function applyCats(){
+  caption.textContent=chosen.size>2?chosen.size+' categorias':[...chosen].join(' · ')||'Todas as categorias'
+  map.closePopup()
+  get('.address')?.remove()
+  update()
+ }
+ function clearCats(){
+  chosen.clear()
+  menu.querySelectorAll('input').forEach(b=>b.checked=false)
+  filter.open=false
+  applyCats()
+ }
+ menu.querySelector('button').onclick=clearCats
+ filter.onkeydown=e=>{if(e.key==='Escape'){filter.open=false;caption.focus()}}
+ const outside=e=>{if(!filter.contains(e.target))filter.open=false}
+ document.addEventListener('pointerdown',outside)
+ const close=window.closeAtlas
+ window.closeAtlas=()=>{document.removeEventListener('pointerdown',outside);close()}
  const L=window.L
  map=L.map(get('#geo'),{preferCanvas:true,zoomControl:false,zoomSnap:.25,minZoom:12,maxZoom:19,maxBounds:[[40.766,-8.68],[40.826,-8.577]],maxBoundsViscosity:1,attributionControl:false})
  L.control.zoom({position:'topright',zoomInTitle:'Aproximar',zoomOutTitle:'Afastar'}).addTo(map)
@@ -116,10 +144,10 @@ window.openAtlas=async root=>{
  }
  function update(){
  map.closePopup();highlight.clearLayers();get('.address')?.remove()
- const val=clean(input.value.trim()),cat=filter.value
- const matches=p=>(!cat||cat===p.cat)&&clean([p.name,p.cat,p.addr,p.street?.name].join(' ')).includes(val)
+ const val=clean(input.value.trim())
+ const matches=p=>(!chosen.size||chosen.has(p.cat))&&clean([p.name,p.cat,p.addr,p.street?.name].join(' ')).includes(val)
  active=places.filter(matches).sort((a,b)=>Number(!!b.lat)-Number(!!a.lat)||rank(a,b))
- const lines=val||cat==='Ruas'?[...roads.values()].filter(matches).sort(rank):[]
+ const lines=val||chosen.has('Ruas')?[...roads.values()].filter(matches).sort(rank):[]
  const count=active.filter(p=>p.lat).length
  const entries=active.concat(lines)
  get('.summary').textContent=entries.length?[count&&count+' no mapa',active.length-count&&(active.length-count)+' só com morada',lines.length&&lines.length+' ruas'].filter(Boolean).join(' · '):'Sem resultados. Experimenta outro nome.'
@@ -131,9 +159,9 @@ window.openAtlas=async root=>{
  }
  result.scrollTop=0;paint()
  }
- input.oninput=filter.onchange=update
+ input.oninput=update
  input.onkeydown=e=>{if(e.key==='Enter')result.querySelector('button')?.click()}
- get('.reset').onclick=()=>{filter.value=input.value='';reset();update()}
+ get('.reset').onclick=()=>{input.value='';reset();clearCats()}
  map.on('moveend',paint)
  map.on('popupclose',()=>highlight.clearLayers())
  async function overlay(){
