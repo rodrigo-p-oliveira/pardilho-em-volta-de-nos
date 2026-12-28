@@ -53,7 +53,7 @@ jobs:
         run: python scripts/territorial_agent.py --smoke
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      - if: inputs.mode == 'discover' || inputs.mode == 'monthly' || github.event_name == 'schedule' || github.event_name == 'push'
+      - if: inputs.mode == 'discover' || github.event_name == 'push'
         run: python scripts/territorial_agent.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
