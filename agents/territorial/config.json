@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "territory": "Pardilhó, Estarreja, Portugal",
   "language": "pt-PT",
   "provider": "google-gemini",
@@ -11,7 +11,15 @@
   "proposed_budget_eur_per_run": 0,
   "output": "review_queue_csv",
   "historical_publication_enabled": false,
-  "max_model_calls_per_discovery": 4,
+  "max_model_calls_per_discovery": 32,
   "google_search_grounding": false,
-  "initial_source": "OpenStreetMap/Overpass"
+  "initial_source": "OpenStreetMap/Overpass",
+  "fallback_model": "gemini-3.1-flash-lite",
+  "batch_size": 5,
+  "retry_delays_seconds": [
+    5,
+    10,
+    20
+  ],
+  "partial_artifacts_enabled": true
 }

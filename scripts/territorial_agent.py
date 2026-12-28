@@ -17,6 +17,10 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = "gemini-3.5-flash-lite"
+FALLBACK_MODEL = "gemini-3.1-flash-lite"
+MAX_MODEL_CALLS = 32
+RETRY_DELAYS = (5, 10, 20)
+TRANSIENT_HTTP = {500, 502, 503, 504}
 OVERPASS = "https://overpass.private.coffee/api/interpreter"
 OVERPASS_FALLBACK = "https://overpass-api.de/api/interpreter"
 SHEET = "1XAaRA3z5BTVOLzjWPEsEB1gdjdALXInl-lZrC4Ga5Zw"
@@ -24,7 +28,13 @@ CATEGORIES = ["cafes", "restaurantes", "natureza", "servicos", "patrimonio",
               "empresas", "saude", "cultura-desporto", "comercio", "infraestruturas", "alojamento"]
 PUBLIC_TAGS = ("amenity", "shop", "tourism", "office", "craft", "historic", "leisure", "natural", "industrial", "man_made")
 MAX_CANDIDATES = 100
-BATCH_SIZE = 25
+BATCH_SIZE = 5
+
+class RemoteError(RuntimeError):
+    def __init__(self, host, status=None):
+        self.status = status
+        super().__init__(f"{host}: HTTP {status}" if status is not None else f"{host}: network or timeout error")
+
 
 def request_json(url, payload=None, headers=None, form=False, timeout=90):
     # Never print request headers, URLs with credentials, or remote error bodies.
@@ -37,9 +47,11 @@ def request_json(url, payload=None, headers=None, form=False, timeout=90):
         with urlopen(Request(url, data=body, headers=h), timeout=timeout) as response:
             return json.load(response)
     except HTTPError as exc:
-        raise RuntimeError(f"{urlsplit(url).hostname}: HTTP {exc.code}") from None
-    except (URLError, TimeoutError, ValueError):
-        raise RuntimeError(f"{urlsplit(url).hostname}: request failed or invalid response") from None
+        raise RemoteError(urlsplit(url).hostname, exc.code) from None
+    except (URLError, TimeoutError):
+        raise RemoteError(urlsplit(url).hostname) from None
+    except ValueError:
+        raise RuntimeError(f"{urlsplit(url).hostname}: invalid JSON response") from None
 
 def overpass(query):
     try:
@@ -117,7 +129,7 @@ def already_known(c, existing):
             return True
     return False
 
-def call_gemini(batch):
+def call_gemini(batch, model=MODEL):
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         raise RuntimeError("GEMINI_API_KEY missing")
@@ -129,15 +141,15 @@ def call_gemini(batch):
                "Exclui casas, pontos privados e casos não classificáveis. Não aproves nem publiques nada. "
                "Categorias: " + json.dumps(CATEGORIES) + "\nDados: " +
                json.dumps([{k: c[k] for k in ("id", "name", "tags")} for c in batch], ensure_ascii=False))
-    result = request_json(f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",
+    result = request_json(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
         {"systemInstruction": {"parts": [{"text": rules}]},
          "contents": [{"parts": [{"text": message}]}],
-         "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": 8192,
+         "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": 4096,
                               "responseSchema": {"type": "ARRAY", "items": {"type": "OBJECT",
                                   "properties": {"id": {"type": "STRING"}, "category": {"type": "STRING"},
                                                  "reason": {"type": "STRING"}},
                                   "required": ["id", "category", "reason"]}}}},
-        headers={"x-goog-api-key": key})
+        headers={"x-goog-api-key": key}, timeout=45)
     parts = result.get("candidates", [{}])[0].get("content", {}).get("parts", [])
     raw = "".join(p.get("text", "") for p in parts if not p.get("thought"))
     try:
@@ -145,6 +157,38 @@ def call_gemini(batch):
     except ValueError:
         raise RuntimeError("Gemini did not return valid JSON") from None
     return validate_classification(batch, data)
+
+class GeminiClassifier:
+    """Bounded retries on transient failures; quota/auth errors stop immediately."""
+    def __init__(self):
+        self.model = MODEL
+        self.calls = 0
+        self.models_used = set()
+
+    def classify(self, batch):
+        other = FALLBACK_MODEL if self.model == MODEL else MODEL
+        plan = (self.model, self.model, other, other)
+        for attempt, model in enumerate(plan):
+            if self.calls >= MAX_MODEL_CALLS:
+                raise RuntimeError("Gemini request budget exhausted; no more calls")
+            if attempt:
+                delay = RETRY_DELAYS[attempt - 1]
+                print(f"Gemini transient failure; waiting {delay}s before attempt {attempt + 1}", flush=True)
+                time.sleep(delay)
+            self.calls += 1
+            self.models_used.add(model)
+            print(f"Gemini call {self.calls}/{MAX_MODEL_CALLS}: {model}, {len(batch)} candidates", flush=True)
+            try:
+                result = call_gemini(batch, model)
+                self.model = model
+                return result
+            except RemoteError as exc:
+                if exc.status is not None and exc.status not in TRANSIENT_HTTP:
+                    raise
+                if attempt == len(plan) - 1:
+                    raise
+        raise RuntimeError("Gemini classification failed")
+
 
 def validate_classification(batch, data):
     ids = {c["id"] for c in batch}
@@ -169,7 +213,7 @@ def safe_cell(value):
 def run(smoke=False):
     if smoke:
         batch = [{"id": "test/1", "name": "Café de teste (fictício)", "tags": {"amenity": "cafe"}}]
-        result = call_gemini(batch)
+        result = GeminiClassifier().classify(batch)
         if result["test/1"]["category"] != "cafes":
             raise RuntimeError("Gemini smoke test returned unexpected category")
         print("Gemini smoke test OK; no real records created")
@@ -180,16 +224,32 @@ def run(smoke=False):
     selected = remaining[:MAX_CANDIDATES]
     if not selected:
         print("No new candidates; no proposal published")
-    results = {}
-    for i in range(0, len(selected), BATCH_SIZE):
-        if i:
-            time.sleep(15)
-        results.update(call_gemini(selected[i:i+BATCH_SIZE]))
+    print(f"OSM returned {len(discovered)} candidates; {len(selected)} selected after comparison with Sheets", flush=True)
     out = ROOT / "agent-output"
     out.mkdir(exist_ok=True)
+    classifier = GeminiClassifier()
+    results = {}
+    failure = None
+    for i in range(0, len(selected), BATCH_SIZE):
+        if i:
+            time.sleep(5)
+        try:
+            results.update(classifier.classify(selected[i:i+BATCH_SIZE]))
+        except RuntimeError as exc:
+            failure = str(exc)
+            break
+        write_output(out, relation, discovered, remaining, selected, results, classifier, None)
+    write_output(out, relation, discovered, remaining, selected, results, classifier, failure)
+    if failure:
+        raise RuntimeError(f"Partial run: {failure}; preserved verified response batches and unclassified public candidates")
+
+
+def write_output(out, relation, discovered, remaining, selected, results, classifier, failure):
     today = date.today().isoformat()
     proposals = []
     for c in selected:
+        if c["id"] not in results:
+            continue
         classification = results[c["id"]]
         if classification["category"] == "exclude":
             continue
@@ -202,10 +262,14 @@ def run(smoke=False):
         writer = csv.writer(f)
         writer.writerow(fields)
         writer.writerows([safe_cell(v) for v in row] for row in proposals)
-    report = {"date": today, "osm_boundary_relation": relation, "caop_verified": False,
+    unclassified = [c for c in remaining if c["id"] not in results]
+    (out / "unclassified_candidates.json").write_text(json.dumps(unclassified, ensure_ascii=False, indent=2), encoding="utf-8")
+    report = {"date": today, "status": "partial" if failure else "completed", "error": failure,
+              "gemini_calls": classifier.calls, "models_used": sorted(classifier.models_used), "classified": len(results),
+              "unclassified": len(unclassified), "osm_boundary_relation": relation, "caop_verified": False,
               "source": "https://www.openstreetmap.org/copyright", "discovered": len(discovered),
               "existing_or_duplicate": len(discovered)-len(remaining), "selected": len(selected),
-              "pending": len(proposals), "not_processed": max(0,len(remaining)-len(selected)),
+              "pending": len(proposals), "not_processed": len(unclassified),
               "limitations": ["OSM only, not exhaustive", "No live status verification", "No automatic publication"]}
     (out / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Generated {len(proposals)} public-source proposals for human review; no Sheets writes")

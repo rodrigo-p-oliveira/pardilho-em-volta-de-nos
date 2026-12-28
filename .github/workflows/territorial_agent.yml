@@ -18,7 +18,7 @@ jobs:
   agent:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     permissions:
       contents: read
       id-token: write
@@ -43,10 +43,10 @@ jobs:
         run: python scripts/territorial_agent.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      - if: inputs.mode == 'discover'
+      - if: always() && inputs.mode == 'discover'
         uses: actions/upload-artifact@v4
         with:
           name: territorial-review
           path: agent-output/
           retention-days: 7
-          if-no-files-found: error
+          if-no-files-found: warn
