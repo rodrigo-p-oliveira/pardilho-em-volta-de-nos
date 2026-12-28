@@ -278,6 +278,10 @@ def run():
             boundary = load_boundary()
         except Exception:
             print("Official boundary unavailable; no geographic attestation granted.")
+    geocoded = 0
+    if boundary is not None and os.getenv("RESEARCH_VALIDATION") == "true":
+        from scripts.geocode_places import fill_missing
+        geocoded = fill_missing(places, boundary)
     results = evaluate(places, queue, answers, boundary)
     if os.getenv("RESEARCH_VALIDATION") == "true":
         from scripts.research_places import fetch_sources, investigate
@@ -293,7 +297,7 @@ def run():
              "without_ai":len(results)-len(answers), "api_calls":classifier.calls,
              "failure":failed, "decisions":dict(Counter(r["Decisão proposta"] for r in results)),
              "conflicts":sum(bool(r["Divergências"]) for r in results),
-             "published":0, "sheet_writes":0}
+             "published":0, "sheet_writes":0, "geocoded":geocoded}
     if not failed and answers and os.getenv("WRITE_VALIDATION") == "true":
         from scripts.write_validation import write_results
         stats["sheet_writes"] = write_results(results, stats["date"])
