@@ -2,20 +2,40 @@ import hashlib
 from datetime import date
 from scripts import territorial_agent as agent
 
+def group(tags):
+    keys=set(tags)
+    amenity=tags.get("amenity")
+    if keys & {"historic","heritage","memorial","ruins"} or amenity=="place_of_worship": return "patrimonio"
+    if keys & {"highway","route","railway","public_transport"}: return "infraestruturas"
+    if keys & {"natural","waterway","water","wetland","landuse","place"}: return "natureza"
+    if keys & {"club","association","leisure","sport","community_centre"} or amenity in {"theatre","community_centre","arts_centre"}: return "cultura-desporto"
+    if amenity in {"cafe","bar","pub"} or tags.get("shop")=="bakery": return "cafes"
+    if amenity in {"restaurant","fast_food"}: return "restaurantes"
+    if "healthcare" in tags or amenity in {"pharmacy","clinic","doctors"}: return "saude"
+    if "shop" in tags: return "comercio"
+    if keys & {"craft","office","industrial"}: return "empresas"
+    if tags.get("tourism") in {"hotel","hostel","guest_house","apartment"}: return "alojamento"
+    return "servicos" if amenity else "infraestruturas"
+
 def add_candidates(places, discovered, boundary):
     from scripts.caop_boundary import classify
     from scripts.validate_places import CATEGORIES
     added = 0
     if boundary is None:
         return added
+    from collections import defaultdict
+    from itertools import zip_longest
+    pools=defaultdict(list)
     for c in discovered:
+        pools[group(c.get("tags",{}))].append(c)
+    for c in (x for row in zip_longest(*pools.values()) for x in row if x):
         if added >= 40 or agent.already_known(c, places):
             continue
         if classify(boundary,c["latitude"],c["longitude"]) != "Interior":
             continue
         p = dict.fromkeys(places[0], "")
         p.update({"ID":"PD-OSM-"+hashlib.sha256(c["id"].encode()).hexdigest()[:16],
-                  "Nome":c["name"],"Categoria":"Infraestruturas",
+                  "Nome":c["name"],"Categoria":CATEGORIES[group(c.get("tags",{}))],
                   "Latitude":c["latitude"],"Longitude":c["longitude"],
                   "Fonte URL":c["source_url"],"Estado":"Por confirmar",
                   "Confiança":"Por avaliar","Data inclusão":date.today().isoformat(),
