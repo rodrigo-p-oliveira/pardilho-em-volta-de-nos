@@ -12,6 +12,7 @@ on:
           - smoke
           - discover
           - validate
+          - sheets-test
         default: smoke
 permissions:
   contents: read
@@ -31,14 +32,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - if: inputs.mode == 'discover' || inputs.mode == 'validate' || github.event_name == 'push'
+      - if: inputs.mode == 'discover' || inputs.mode == 'validate' || inputs.mode == 'sheets-test' || github.event_name == 'push'
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: projects/1039561849512/locations/global/workloadIdentityPools/pardilho-github/providers/github
           service_account: pardilho-data-sync@pardilho-em-volta-de-nos.iam.gserviceaccount.com
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/spreadsheets
-      - if: inputs.mode == 'discover' || inputs.mode == 'validate' || github.event_name == 'push'
+      - if: inputs.mode == 'discover' || inputs.mode == 'validate' || inputs.mode == 'sheets-test' || github.event_name == 'push'
         run: pip install google-auth requests
       - run: python -m unittest discover -s tests
       - if: inputs.mode == 'smoke'
@@ -57,9 +58,12 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
+      - if: inputs.mode == 'sheets-test'
+        run: python -c "from scripts.write_validation import write_results; assert write_results([], 'test') == 0; print('Sheets access and headers verified')"
       - if: inputs.mode == 'validate'
         run: python -m scripts.validate_places
         env:
+          WRITE_VALIDATION: 'true'
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - if: always() && inputs.mode == 'validate'
         uses: actions/upload-artifact@v4
