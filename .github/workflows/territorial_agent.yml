@@ -1,0 +1,52 @@
+name: Territorial agent (Gemini)
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Smoke test or discover public OSM candidates"
+        type: choice
+        options:
+          - smoke
+          - discover
+        default: smoke
+permissions:
+  contents: read
+concurrency:
+  group: territorial-agent
+  cancel-in-progress: false
+jobs:
+  agent:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: inputs.mode == 'discover'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/1039561849512/locations/global/workloadIdentityPools/pardilho-github/providers/github
+          service_account: pardilho-data-sync@pardilho-em-volta-de-nos.iam.gserviceaccount.com
+      - if: inputs.mode == 'discover'
+        run: pip install google-auth requests
+      - run: python -m unittest discover -s tests
+      - if: inputs.mode == 'smoke'
+        run: python scripts/territorial_agent.py --smoke
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - if: inputs.mode == 'discover'
+        run: python scripts/territorial_agent.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - if: inputs.mode == 'discover'
+        uses: actions/upload-artifact@v4
+        with:
+          name: territorial-review
+          path: agent-output/
+          retention-days: 7
+          if-no-files-found: error
