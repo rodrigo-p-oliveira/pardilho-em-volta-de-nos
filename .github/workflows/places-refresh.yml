@@ -1,0 +1,54 @@
+name: Refresh Pardilho Places
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/places-refresh.yml']
+permissions:
+  contents: read
+concurrency: places-refresh
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          node --input-type=module <<'JS'
+          import worker from './places/worker.mjs'
+          const e=process.env, base='https://api.cloudflare.com/client/v4/accounts/'+e.ACCOUNT+'/storage/kv/namespaces'
+          async function cf(path,options={}){
+            const r=await fetch(base+path,{...options,headers:{Authorization:'Bearer '+e.TOKEN}})
+            if(!r.ok)throw Error('KV '+r.status)
+            return r.json()
+          }
+          const ns=(await cf('?per_page=100')).result.find(n=>n.title==='pardilho-places-cache')
+          const prefix='/'+ns.id+'/'
+          const keys=(await cf(prefix+'keys?prefix=overlay')).result
+          let total=0
+          const LOCATIONS={
+            get:async k=>keys.some(x=>x.name===k)?cf(prefix+'values/'+encodeURIComponent(k)):null,
+            async put(k,body,opt){
+              await cf(prefix+'values/'+encodeURIComponent(k)+(opt?'?expiration='+opt.expiration:''),{method:'PUT',body})
+              if(opt)total++
+            }
+          }
+          const original=globalThis.fetch
+          globalThis.fetch=async(...args)=>{
+            const r=await original(...args)
+            if(!r.ok&&String(args[0]).startsWith('https://places.googleapis.com/')){
+              const err=(await r.clone().json()).error
+              console.log(r.status,err.status,err.details?.[0]?.reason)
+            }
+            return r
+          }
+          await worker.scheduled({}, {LOCATIONS,PLACES_KEY:e.PLACES_KEY})
+          console.log('New locations:',total)
+          JS
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PLACES_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
