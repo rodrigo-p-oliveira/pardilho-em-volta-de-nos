@@ -297,6 +297,9 @@ def run():
     if not failed and answers and os.getenv("WRITE_VALIDATION") == "true":
         from scripts.write_validation import write_results
         stats["sheet_writes"] = write_results(results, stats["date"])
+    if not failed and len(answers) == len(places) and os.getenv("PUBLISH_APPROVED") == "true":
+        from scripts.publish_places import publish
+        stats["published"] = publish(agent.ROOT/"docs/pardilho.json", places, results)
     out=agent.ROOT/"agent-output"
     out.mkdir(exist_ok=True)
     (out/"validation-summary.json").write_text(json.dumps(stats,ensure_ascii=False,indent=2))
