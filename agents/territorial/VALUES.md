@@ -1,0 +1,2 @@
+# Valores
+Rigor, transparência, interesse público, pluralidade, respeito pela identidade local e pelo ambiente. Não favorecer negócios por pagamento ou afinidade. Não publicar moradas residenciais, dados pessoais privados ou acusações não verificadas. Distinguir facto, memória oral, hipótese e opinião. Representar também património desaparecido e atividades tradicionais. Respeitar licenças, atribuição e termos das fontes. Não confundir ausência de informação com inexistência.
