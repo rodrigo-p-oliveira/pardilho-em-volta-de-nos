@@ -26,7 +26,7 @@ OVERPASS_FALLBACK = "https://overpass-api.de/api/interpreter"
 SHEET = "1XAaRA3z5BTVOLzjWPEsEB1gdjdALXInl-lZrC4Ga5Zw"
 CATEGORIES = ["cafes", "restaurantes", "natureza", "servicos", "patrimonio",
               "empresas", "saude", "cultura-desporto", "comercio", "infraestruturas", "alojamento"]
-PUBLIC_TAGS = ("amenity", "shop", "tourism", "office", "craft", "historic", "leisure", "natural", "industrial", "man_made")
+PUBLIC_TAGS = ("amenity", "shop", "tourism", "office", "craft", "historic", "leisure", "natural", "industrial", "man_made", "club", "association", "heritage", "waterway", "water", "wetland", "landuse", "route", "highway", "public_transport", "healthcare", "sport", "memorial", "ruins", "community_centre", "place", "emergency", "railway")
 MAX_CANDIDATES = 100
 BATCH_SIZE = 5
 
@@ -73,11 +73,34 @@ def candidates():
     area = 3600000000 + relation_id
     selections = "".join(f'nwr["name"]["{tag}"](area.p);' for tag in PUBLIC_TAGS)
     records = overpass(f'[out:json][timeout:60];area({area})->.p;({selections});out center;')
+    return atlas_records(records,relation_id)
+
+def atlas_candidates():
+    # Search beyond the old OSM relation. CAOP remains authoritative on insertion.
+
+    filters = {"highway":"path|footway|cycleway|track|bridleway|steps|pedestrian",
+               "route":"hiking|foot|bicycle|canoe", "landuse":"forest|recreation_ground|village_green|meadow",
+               "place":"locality|hamlet|neighbourhood|quarter|islet",
+               "railway":"station|halt", "emergency":"ambulance_station|fire_station|lifeguard",
+               "waterway":"stream|canal|river|tidal_channel|dock|drain"}
+    selections = "".join('nwr["name"]["'+tag+'"'+('~"^('+filters[tag]+')$"' if tag in filters else '')+'];' for tag in PUBLIC_TAGS)
+    query=f'[out:json][timeout:60][bbox:40.750,-8.705,40.855,-8.54];({selections});out center;'
+    try:
+        records = overpass(query)
+    except (RuntimeError, ValueError, KeyError):
+        response = request_json(OVERPASS_FALLBACK+"?"+urlencode({"data":query}))
+        if response.get("remark") or not response.get("elements"):
+            raise RuntimeError("Incomplete Overpass response")
+        records=response["elements"]
+    print("Atlas: OSM records in search area",len(records))
+    return atlas_records(records,None)
+
+def atlas_records(records,relation_id):
     result = []
     for element in records:
         tags = element.get("tags", {})
         name = tags.get("name", "").strip()
-        if not name or len(name) > 160 or tags.get("building") in {"house", "residential", "apartments", "detached"} or tags.get("access") == "private":
+        if not name or len(name) > 160 or tags.get("building") in {"house", "residential", "apartments", "detached"} or tags.get("access") in {"private","no"} or tags.get("disused")=="yes" or tags.get("abandoned")=="yes" or name.startswith(("=","+","-","@")):
             continue
         if tags.get("amenity") in {"house", "residential", "grave"} or tags.get("historic") == "grave":
             continue
