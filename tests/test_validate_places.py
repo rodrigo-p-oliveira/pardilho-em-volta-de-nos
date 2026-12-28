@@ -18,7 +18,7 @@ class Gate(unittest.TestCase):
         return v.assess(self.p,[],self.ai,evidence={**self.ev,**changes},today=date(2026,12,28))
     def test_thresholds(self):
         self.assertEqual([v.decide(x,[],[]) for x in (49,50,74,75,89,90)],
-                         [v.ARCHIVE,v.REVIEW,v.REVIEW,v.RESEARCH,v.RESEARCH,v.APPROVE])
+                         [v.ARCHIVE,v.RESEARCH,v.RESEARCH,v.RESEARCH,v.RESEARCH,v.APPROVE])
     def test_complete(self):
         self.assertEqual(self.check()["Decisão proposta"],v.APPROVE)
         self.assertEqual(self.check()["Pontos"],100)
@@ -30,17 +30,17 @@ class Gate(unittest.TestCase):
         self.assertNotEqual(self.check(verified="2025-01-01")["Decisão proposta"],v.APPROVE)
     def test_private(self):
         self.ai["risk"]="private"
-        self.assertEqual(self.check()["Decisão proposta"],v.REVIEW)
+        self.assertEqual(self.check()["Decisão proposta"],v.ARCHIVE)
     def test_missing(self):
         self.p.update(Latitude="",Longitude="")
         self.assertEqual(v.assess(self.p,[],None)["Decisão proposta"],v.RESEARCH)
     def test_bad_point(self):
         self.p["Latitude"]="NaN"
-        self.assertEqual(self.check()["Decisão proposta"],v.REVIEW)
+        self.assertEqual(self.check()["Decisão proposta"],v.RESEARCH)
     def test_conflict(self):
-        self.assertEqual(self.check(conflict=True)["Decisão proposta"],v.REVIEW)
+        self.assertEqual(self.check(conflict=True)["Decisão proposta"],v.RESEARCH)
         self.ai["category"]="empresas"
-        self.assertEqual(self.check()["Decisão proposta"],v.REVIEW)
+        self.assertEqual(self.check()["Decisão proposta"],v.RESEARCH)
     def test_duplicate(self):
         rows=v.evaluate([self.p,dict(self.p,ID="B")],[],{})
         self.assertTrue(all("duplicado" in r["Divergências"] for r in rows))
