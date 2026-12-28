@@ -13,6 +13,7 @@ on:
           - discover
           - validate
           - sheets-test
+          - caop-test
         default: smoke
 permissions:
   contents: read
@@ -41,7 +42,10 @@ jobs:
           access_token_scopes: https://www.googleapis.com/auth/spreadsheets
       - if: inputs.mode == 'discover' || inputs.mode == 'validate' || inputs.mode == 'sheets-test' || github.event_name == 'push'
         run: pip install google-auth requests
+      - run: pip install requests shapely
       - run: python -m unittest discover -s tests
+      - if: inputs.mode == 'caop-test'
+        run: python -c "from scripts.caop_boundary import load_boundary, classify; g=load_boundary(); p=g.representative_point(); assert classify(g,p.y,p.x)=='Interior'; assert classify(g,0,0)=='Exterior'; print('DGT boundary checks passed',g.bounds)"
       - if: inputs.mode == 'smoke'
         run: python scripts/territorial_agent.py --smoke
         env:
@@ -65,6 +69,7 @@ jobs:
         env:
           WRITE_VALIDATION: 'true'
           RESEARCH_VALIDATION: 'true'
+          CAOP_VALIDATION: 'true'
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - if: always() && inputs.mode == 'validate'
         uses: actions/upload-artifact@v4
