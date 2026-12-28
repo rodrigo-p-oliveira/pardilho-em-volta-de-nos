@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s)
 const pages={
- rede:['Rede','','','Biblioteca digital, blogues, vídeos, associações e iniciativas'],
+ rede:['Outros olhares','','','Blogues, fotografias, filmes e exposições sobre Pardilhó'],
  mapa:['Explorar Pardilhó','Mapa','mapa','Ruas, cafés, restaurantes, empresas, património e espaços públicos.'],
  memoria:['Memória','','','Histórias da vila, dos lugares e de quem os conhece.'],
  dossies:['Dossiês','','','Questões em aberto sobre o território. Cada dossiê começa com perguntas a investigar.'],
@@ -88,19 +88,24 @@ async function rede(root){
  .rede button[aria-pressed=true],.rede .bar button:hover{background:#294f45;color:white}
  .rede .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:20px;margin-top:18px}
  .rede article{display:flex;flex-direction:column;gap:10px;border-top:2px solid #38564a;padding:20px 4px;margin:12px 0}
- .rede .cards article{padding:22px;background:#fffcf3;margin:0}
+ .rede .cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,365px),1fr))}
+ .rede .cards article{padding:22px;background:#fffcf3;margin:0;border:1px solid #dbd3bf}
+ #inside.rede .cards article h2{order:-1;display:flex;align-items:end;min-height:145px;margin:-22px -22px 10px;padding:22px;background:#304e49;color:#fff9e9;font:italic 2.1rem/1.1 Georgia}
+ #inside.rede .cards article:nth-child(2n) h2{background:#83402e}
+ #inside.rede .cards article:nth-child(3n) h2{background:#304858}
+ #inside.rede .cards article:nth-child(4n) h2{background:#615132}
  #inside.rede article h2{font:normal 1.65rem/1.12 Georgia,serif;margin:0}
  #inside.rede article p{font:1rem/1.5 DM,sans-serif;margin:0 0 10px}
  #inside.rede article a{margin-top:auto;color:#285346;text-decoration:underline;text-underline-offset:4px}
  .rede .meta{font:.86rem/1.5 DM,sans-serif;color:#675d49}
  .rede h3{margin:28px 0 5px;font:italic 1.7rem Georgia}
- </style><a href="#">← Início</a><h1>Pardilhó, em rede.</h1>
- <div class="bar"><input type="search" aria-label="Pesquisar na Rede" placeholder="Pesquisar títulos, temas ou entidades"><select aria-label="Formato"><option value="">Todos os formatos</option></select><select aria-label="Tema"><option value="">Todos os temas</option></select><button>Limpar filtros</button></div>
+ </style><a href="#">← Início</a><h1>Outros olhares</h1><p>Pardilhó nas palavras, nas fotografias e nos filmes de quem a conhece.</p>
+ <div class="bar"><input type="search" aria-label="Pesquisar em Outros olhares" placeholder="Pesquisar títulos, temas ou autores"><select aria-label="Formato"><option value="">Todos os formatos</option></select><select aria-label="Tema"><option value="">Todos os temas</option></select><button>Limpar filtros</button></div>
  <div class="bar views"><button>Grelha</button><button>Lista</button><button>Cronologia</button><button>Coleções</button><button>Surpreende-me</button></div>
  <div role="status">A carregar…</div><div class="catalog"></div>`
  const find=s=>root.querySelector(s),q=find('input'),[f,t]=root.querySelectorAll('select'),out=find('.catalog'),status=find('[role=status]'),buttons=[...root.querySelectorAll('.views button')]
  let data
- try{const res=await fetch('./rede.json',{cache:'no-cache'});if(!res.ok)throw Error();data=await res.json()}catch{status.textContent='Não foi possível carregar a Rede. Recarrega a página.';return}
+ try{const res=await fetch('./rede.json?v=2',{cache:'no-cache'});if(!res.ok)throw Error();data=await res.json()}catch{status.textContent='Não foi possível carregar a coleção. Recarrega a página.';return}
  const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
  const themes=x=>x[5].split(',').map(s=>s.trim())
  for(const [el,values] of [[f,data.map(x=>x[4])],[t,data.flatMap(themes)]])for(const v of [...new Set(values)].sort((a,b)=>a.localeCompare(b,'pt')))el.add(new Option(v,v))
@@ -123,7 +128,7 @@ async function rede(root){
    add(card,'div',[x[4],x[6],x[8]?.split('-').reverse().join('/')].filter(Boolean).join(' · ')).className='meta'
    add(card,'h2',x[1]);add(card,'p',x[2])
    add(card,'div',x[5]).className='meta'
-   if(/^https:\/\//.test(x[3]))Object.assign(add(card,'a','Abrir em '+x[7]+' ↗'),{href:x[3],target:'_blank',rel:'noopener noreferrer'})
+   if(/^https:\/\//.test(x[3]))Object.assign(add(card,'a',(x[4]==='Blogue'?'Visitar blogue':'Ver em '+x[7])+' ↗'),{href:x[3],target:'_blank',rel:'noopener noreferrer'})
   }
  }
  buttons.forEach((b,i)=>b.onclick=()=>{mode=i;draw()})
