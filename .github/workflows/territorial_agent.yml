@@ -1,5 +1,7 @@
 name: Territorial agent (Gemini)
 on:
+  schedule:
+    - cron: '30 5 1 * *'
   push:
     branches: [main]
     paths: ['agents/territorial/run-request.json']
@@ -12,6 +14,7 @@ on:
           - smoke
           - discover
           - validate
+          - monthly
           - sheets-test
           - caop-test
         default: smoke
@@ -33,14 +36,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - if: inputs.mode == 'discover' || inputs.mode == 'validate' || inputs.mode == 'sheets-test' || github.event_name == 'push'
+      - if: inputs.mode == 'discover' || (inputs.mode == 'validate' || inputs.mode == 'monthly' || github.event_name == 'schedule') || inputs.mode == 'sheets-test' || github.event_name == 'push'
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: projects/1039561849512/locations/global/workloadIdentityPools/pardilho-github/providers/github
           service_account: pardilho-data-sync@pardilho-em-volta-de-nos.iam.gserviceaccount.com
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/spreadsheets
-      - if: inputs.mode == 'discover' || inputs.mode == 'validate' || inputs.mode == 'sheets-test' || github.event_name == 'push'
+      - if: inputs.mode == 'discover' || (inputs.mode == 'validate' || inputs.mode == 'monthly' || github.event_name == 'schedule') || inputs.mode == 'sheets-test' || github.event_name == 'push'
         run: pip install google-auth requests
       - run: pip install requests shapely
       - run: python -m unittest discover -s tests
@@ -50,7 +53,7 @@ jobs:
         run: python scripts/territorial_agent.py --smoke
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      - if: inputs.mode == 'discover' || github.event_name == 'push'
+      - if: inputs.mode == 'discover' || inputs.mode == 'monthly' || github.event_name == 'schedule' || github.event_name == 'push'
         run: python scripts/territorial_agent.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -64,14 +67,14 @@ jobs:
 
       - if: inputs.mode == 'sheets-test'
         run: python -c "from scripts.write_validation import write_results; assert write_results([], 'test') == 0; print('Sheets access and headers verified')"
-      - if: inputs.mode == 'validate'
+      - if: (inputs.mode == 'validate' || inputs.mode == 'monthly' || github.event_name == 'schedule')
         run: python -m scripts.validate_places
         env:
           WRITE_VALIDATION: 'true'
           RESEARCH_VALIDATION: 'true'
           CAOP_VALIDATION: 'true'
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      - if: always() && inputs.mode == 'validate'
+      - if: always() && (inputs.mode == 'validate' || inputs.mode == 'monthly' || github.event_name == 'schedule')
         uses: actions/upload-artifact@v4
         with:
           name: validation-summary
