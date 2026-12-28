@@ -1,4 +1,5 @@
 """Conservative independent-source research. No inferred approval attestations."""
+import hashlib
 import re
 import unicodedata
 from datetime import date
@@ -59,4 +60,6 @@ def investigate(place, pages):
                 continue
             if " "+name+" " in " "+body+" ":
                 leads.append(url)
-    return {"consulted": sorted(pages), "leads": leads, "date": date.today().isoformat()}
+    return {"consulted": sorted(pages), "leads": leads, "date": date.today().isoformat(),
+            "evidence": [{"url": url, "kind": "name_mention", "sha256": hashlib.sha256(pages[url].encode()).hexdigest()} for url in leads],
+            "identity_verified": False, "activity_verified": False, "coordinates_verified": False}
