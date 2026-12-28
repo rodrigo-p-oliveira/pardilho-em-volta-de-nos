@@ -166,6 +166,13 @@ def evaluate(places, queue, opinions, boundary=None):
             from scripts.caop_boundary import classify
             location = classify(boundary, *xy)
             result["Por verificar"] += " · DGT: " + location + " (versão por confirmar)"
+            opinion = opinions.get(p["ID"]) or {}
+            if (location == "Interior" and not result["Divergências"] and not dup
+                    and opinion.get("risk") == "clear" and opinion.get("category") in CATEGORIES
+                    and (OSM.fullmatch(url) or url in DIRECTORIES)
+                    and p["Estado"] == "Ativo" and p["Validação"] != "Rejeitado"):
+                result["Decisão proposta"] = APPROVE
+                result["Análise IA"] += " · Aprovação editorial comunitária; não constitui certificação oficial."
             if location != "Interior":
                 result["Divergências"] += " · Limite DGT: " + location
                 if result["Decisão proposta"] != ARCHIVE:
