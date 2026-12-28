@@ -256,6 +256,16 @@ def run():
     answers = {k:answers.get(n if n is not None else k) for k,n in links.items()}
     answers = {k:v for k,v in answers.items() if v}
     results = evaluate(places, queue, answers)
+    if os.getenv("RESEARCH_VALIDATION") == "true":
+        from scripts.research_places import fetch_sources, investigate
+        pages = fetch_sources()
+        for place, result in zip(places, results):
+            if result["Decisão proposta"] == RESEARCH:
+                research = investigate(place, pages)
+                note = "Pesquisa " + research["date"] + ": " + str(len(research["consulted"])) + " fontes consultadas."
+                if research["leads"]:
+                    note += " Menções por confirmar: " + " | ".join(research["leads"])
+                result["Por verificar"] += " · " + note
     stats = {"overpass":online, "snapshot":cache["snapshot"], "date":date.today().isoformat(), "total":len(results), "ai_reviews":len(answers),
              "without_ai":len(results)-len(answers), "api_calls":classifier.calls,
              "failure":failed, "decisions":dict(Counter(r["Decisão proposta"] for r in results)),
