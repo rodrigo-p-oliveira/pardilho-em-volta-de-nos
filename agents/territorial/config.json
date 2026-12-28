@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "territory": "Pardilhó, Estarreja, Portugal",
+  "language": "pt-PT",
+  "provider": null,
+  "model": null,
+  "execution": "manual",
+  "monthly_schedule_enabled": false,
+  "automatic_approval": false,
+  "automatic_publication": false,
+  "proposed_budget_eur_per_run": 5,
+  "output": "review_queue",
+  "historical_publication_enabled": false
+}
