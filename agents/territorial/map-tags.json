@@ -1,0 +1,129 @@
+{
+  "source": "© OpenStreetMap contributors · https://www.openstreetmap.org/copyright · ODbL",
+  "snapshot": "2026-12-28",
+  "tags": {
+    "https://www.openstreetmap.org/node/2572193942": {
+      "amenity": "bank"
+    },
+    "https://www.openstreetmap.org/node/3025437569": {
+      "amenity": "atm"
+    },
+    "https://www.openstreetmap.org/node/7084323835": {
+      "amenity": "cafe"
+    },
+    "https://www.openstreetmap.org/node/9270447858": {},
+    "https://www.openstreetmap.org/node/10597375848": {
+      "historic": "wayside_cross"
+    },
+    "https://www.openstreetmap.org/node/10597375849": {
+      "amenity": "fountain"
+    },
+    "https://www.openstreetmap.org/node/12732068486": {
+      "tourism": "artwork"
+    },
+    "https://www.openstreetmap.org/node/13037331140": {
+      "amenity": "clinic",
+      "healthcare": "clinic"
+    },
+    "https://www.openstreetmap.org/way/250854115": {
+      "amenity": "school"
+    },
+    "https://www.openstreetmap.org/way/250861103": {
+      "amenity": "clinic",
+      "healthcare": "clinic",
+      "building": "yes"
+    },
+    "https://www.openstreetmap.org/way/250863230": {},
+    "https://www.openstreetmap.org/way/250865521": {
+      "leisure": "sports_centre"
+    },
+    "https://www.openstreetmap.org/way/250865756": {
+      "amenity": "place_of_worship",
+      "building": "church"
+    },
+    "https://www.openstreetmap.org/way/250866801": {
+      "amenity": "townhall",
+      "building": "yes"
+    },
+    "https://www.openstreetmap.org/way/250867035": {
+      "office": "association"
+    },
+    "https://www.openstreetmap.org/way/250939109": {
+      "amenity": "marketplace",
+      "building": "yes"
+    },
+    "https://www.openstreetmap.org/way/250942945": {
+      "landuse": "cemetery"
+    },
+    "https://www.openstreetmap.org/way/298591363": {
+      "natural": "water",
+      "water": "canal"
+    },
+    "https://www.openstreetmap.org/way/298592280": {
+      "waterway": "canal"
+    },
+    "https://www.openstreetmap.org/way/298592281": {
+      "waterway": "canal"
+    },
+    "https://www.openstreetmap.org/way/298592284": {
+      "waterway": "canal"
+    },
+    "https://www.openstreetmap.org/way/298620517": {
+      "natural": "water",
+      "water": "canal"
+    },
+    "https://www.openstreetmap.org/way/298620538": {
+      "natural": "water",
+      "water": "river"
+    },
+    "https://www.openstreetmap.org/way/298635185": {
+      "amenity": "fuel"
+    },
+    "https://www.openstreetmap.org/way/298640292": {
+      "natural": "water",
+      "water": "canal"
+    },
+    "https://www.openstreetmap.org/way/758162849": {
+      "amenity": "post_office",
+      "building": "yes"
+    },
+    "https://www.openstreetmap.org/way/758162850": {
+      "amenity": "social_facility",
+      "building": "yes"
+    },
+    "https://www.openstreetmap.org/way/758162851": {
+      "amenity": "library",
+      "building": "yes"
+    },
+    "https://www.openstreetmap.org/way/758192789": {
+      "industrial": "slaughterhouse",
+      "landuse": "industrial"
+    },
+    "https://www.openstreetmap.org/way/1136834254": {
+      "amenity": "place_of_worship",
+      "building": "chapel"
+    },
+    "https://www.openstreetmap.org/way/1231901041": {
+      "amenity": "social_facility",
+      "building": "residential"
+    },
+    "https://www.openstreetmap.org/way/1329328315": {
+      "amenity": "place_of_worship",
+      "building": "chapel"
+    },
+    "https://www.openstreetmap.org/way/1333495826": {
+      "amenity": "taxi"
+    },
+    "https://www.openstreetmap.org/way/1375110286": {},
+    "https://www.openstreetmap.org/way/1382726189": {
+      "man_made": "quay"
+    },
+    "https://www.openstreetmap.org/way/1382728120": {
+      "man_made": "quay"
+    },
+    "https://www.openstreetmap.org/way/1491062905": {},
+    "https://www.openstreetmap.org/way/1499646845": {
+      "building": "yes"
+    }
+  }
+}

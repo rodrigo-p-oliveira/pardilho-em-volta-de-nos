@@ -209,11 +209,30 @@ def ask(batch, model):
 def run():
     places = agent.existing_records()
     queue = agent.existing_records(review=True)
-    relation, discovered = agent.candidates()
-    if relation != 6021239:
-        raise RuntimeError("Unexpected OSM boundary")
     published = json.loads((agent.ROOT/"docs/pardilho.json").read_text())["places"]
-    items = list(public_inputs(places, discovered, published))
+    cache = json.loads((agent.ROOT/"agents/territorial/map-tags.json").read_text())
+    online = True
+    try:
+        relation, discovered = agent.candidates()
+    except RuntimeError:
+        online = False
+        discovered = []
+        print("Overpass unavailable. Using published map snapshot only.")
+    else:
+        if relation != 6021239:
+            raise RuntimeError("Unexpected OSM boundary")
+    live = {x["source_url"]:x for x in discovered}
+    # This first batch is always the entire public map, independent of Sheets.
+    items = []
+    for n,item in enumerate(published):
+        url = item["src"]
+        tags = cache["tags"].get(url,{})
+        if url in DIRECTORIES:
+            tags = {"directory":"onde_comer","group":item["cat"]}
+        items.append((n,live.get(url,{"name":item["name"],"tags":tags})))
+    index = {(x["src"],agent.normal(x["name"])):n for n,x in enumerate(published)}
+    links = {p["ID"]:index.get((p["Fonte URL"],agent.normal(p["Nome"]))) for p in places}
+    items.extend((k,x) for k,x in public_inputs(places, discovered, []) if links[k] is None)
     classifier = agent.GeminiClassifier()
     answers = {}
     failed = False
@@ -229,8 +248,13 @@ def run():
             break
         for j,(key,_) in enumerate(chunk):
             answers[key] = opinion[str(j)]
+    # Only public map indices and allowlisted enums. Never log text from the model.
+    public_votes = {k:[v["category"],v["risk"]] for k,v in answers.items() if isinstance(k,int)}
+    print("Map votes: "+json.dumps(public_votes,separators=(",",":")))
+    answers = {k:answers.get(n if n is not None else k) for k,n in links.items()}
+    answers = {k:v for k,v in answers.items() if v}
     results = evaluate(places, queue, answers)
-    stats = {"date":date.today().isoformat(), "total":len(results), "ai_reviews":len(answers),
+    stats = {"overpass":online, "snapshot":cache["snapshot"], "date":date.today().isoformat(), "total":len(results), "ai_reviews":len(answers),
              "without_ai":len(results)-len(answers), "api_calls":classifier.calls,
              "failure":failed, "decisions":dict(Counter(r["Decisão proposta"] for r in results)),
              "conflicts":sum(bool(r["Divergências"]) for r in results),

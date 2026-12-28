@@ -35,3 +35,9 @@ uso público e direitos de reutilização. Os adaptadores dessas evidências ain
 não estão ligados. Nenhuma aprovação real é possível nesta fase. Os testes usam
 evidência fictícia para verificar as condições de aprovação. A IA não pode
 fornecer esses comprovativos. Não há escrita, agendamento ou publicação.
+
+Se o Overpass falhar, usar os nomes já públicos do mapa e as etiquetas OSM
+guardadas em map-tags.json. O resumo indica overpass e a data desta cópia.
+A lista Map votes contém apenas índices do mapa público, categorias e códigos
+de risco permitidos. Não contém dados da folha nem texto livre do modelo.
+Um local sem entrada pública ou sem resposta não recebe um parecer inventado.

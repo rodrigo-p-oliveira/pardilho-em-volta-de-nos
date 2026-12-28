@@ -61,3 +61,26 @@ class Gate(unittest.TestCase):
             req.return_value=response("invalid")
             with self.assertRaises(RuntimeError):
                 v.ask([{"id":"0"}],"test")
+
+    def test_offline_snapshot(self):
+        import tempfile
+        import io
+        from contextlib import redirect_stdout
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as t, patch.object(v.agent,"ROOT",Path(t)), patch.object(
+            v.agent,"existing_records",side_effect=[[self.p],[]]), patch.object(
+            v.agent,"candidates",side_effect=RuntimeError()), patch.object(v,"ask",return_value={
+                "0":dict(self.ai,reason="secret")}), patch.dict(v.os.environ,GITHUB_ACTIONS="true"):
+            (Path(t)/"docs").mkdir()
+            (Path(t)/"agents/territorial").mkdir(parents=True)
+            (Path(t)/"docs/pardilho.json").write_text(json.dumps({"places":[{"src":self.p["Fonte URL"],"name":self.p["Nome"]}]}))
+            (Path(t)/"agents/territorial/map-tags.json").write_text('{"tags":{},"snapshot":"test"}')
+            logs=io.StringIO()
+            with redirect_stdout(logs):
+                v.run()
+            self.assertNotIn("secret",logs.getvalue())
+            out=Path(t)/"agent-output"
+            self.assertFalse((out/"validation.csv").exists())
+            stats=json.loads((out/"validation-summary.json").read_text())
+            self.assertEqual(stats["ai_reviews"],1)
+            self.assertFalse(stats["overpass"])
