@@ -1,5 +1,31 @@
 [
   [
+    "R002",
+    "Despertar Pardilhó",
+    "Vasco Martins escreve sobre a vida pública de Pardilhó e percorre as seis ribeiras da vila. Há textos de 2010 e 2011.",
+    "https://despertarpardilho.blogspot.com/",
+    "Blogue",
+    "Memória, Sociedade",
+    "Vasco Martins",
+    "Blogger",
+    "",
+    "Vozes da vila",
+    "Sem data"
+  ],
+  [
+    "R009",
+    "Pardilhó – Estarreja",
+    "António Almeida reúne fotografias e textos sobre a vila, as pessoas e a paisagem. O arquivo inclui publicações de 2012 a 2025.",
+    "https://pardilhodosnossostempos.blogspot.com/",
+    "Blogue",
+    "Memória, Fotografia",
+    "António Almeida",
+    "Blogger",
+    "",
+    "Vozes da vila",
+    "Sem data"
+  ],
+  [
     "R001",
     "Mestre Felisberto e a construção de um mercantel",
     "Na Tabuada, o mestre explica como se constrói um dos barcos de trabalho da ria.",
@@ -13,19 +39,6 @@
     "Pontual"
   ],
   [
-    "R002",
-    "Despertar Pardilhó",
-    "Crónicas e opiniões sobre a vila, com textos de 2011 para redescobrir.",
-    "https://despertarpardilho.blogspot.com/",
-    "Blogue",
-    "Memória, Sociedade",
-    "Despertar Pardilhó",
-    "Blogger",
-    "",
-    "Vozes da vila",
-    "Sem data"
-  ],
-  [
     "R003",
     "A Prova dos Factos · Episódio 20",
     "Reportagem sobre o desassoreamento da Ria de Aveiro e os efeitos das intervenções nos canais.",
@@ -37,57 +50,5 @@
     "2022-06-17",
     "A vida na ria",
     "Pontual"
-  ],
-  [
-    "R004",
-    "Club Pardilhoense",
-    "Ficha municipal da coletividade do Celeiro, com morada e contactos.",
-    "https://www.cm-estarreja.pt/associacoes_colectividades/94",
-    "Associação",
-    "Cultura, Sociedade",
-    "Município de Estarreja",
-    "Diretório municipal",
-    "",
-    "Associativismo",
-    "Sem data"
-  ],
-  [
-    "R005",
-    "Associação Cultural e Recreativa Saavedra Guedes",
-    "Contactos e localização da associação cultural e recreativa de Pardilhó.",
-    "https://www.cm-estarreja.pt/associacoes_colectividades/92",
-    "Associação",
-    "Cultura, Desporto",
-    "Município de Estarreja",
-    "Diretório municipal",
-    "",
-    "Associativismo",
-    "Sem data"
-  ],
-  [
-    "R006",
-    "Estação Náutica de Estarreja",
-    "Rede de entidades ligadas à ria, entre elas a Junta de Pardilhó e a Picapeixe.",
-    "https://www.cm-estarreja.pt/index.php/estacao_nautica",
-    "Iniciativa",
-    "Turismo, Desporto",
-    "Município de Estarreja",
-    "Site municipal",
-    "",
-    "A vida na ria",
-    "Sem data"
-  ],
-  [
-    "R007",
-    "Picapeixe",
-    "Passeios de barco, observação de aves e paddle a partir da Ribeira da Aldeia.",
-    "https://picapeixe.eu/",
-    "Iniciativa",
-    "Ambiente, Turismo",
-    "Picapeixe",
-    "Site próprio",
-    "",
-    "A vida na ria",
-    "Sem data"
   ]
 ]
