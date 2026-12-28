@@ -20,7 +20,7 @@ window.openAtlas=async root=>{
  <div class="note">A cartografia e o limite da freguesia seguem o OpenStreetMap. Alguns locais podem ter mudado. As fichas sem coordenadas indicam apenas a morada. <a href="./pardilho.json" download>Dados do mapa</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap, ODbL</a> · <a href="https://cm-estarreja.pt/onde_comer">Município</a> · <a href="https://www.carnavalestarreja.pt/onde_comer">Carnaval de Estarreja</a></div>`
  const get=s=>root.querySelector(s),input=get('input'),filter=get('.atlasCats'),result=get('.results')
  try{
- const {features,places:basePlaces,labels}=cache??=await fetch('./pardilho.json').then(r=>r.json())
+ const {features,places:basePlaces,labels}=cache??=await fetch('./pardilho.json',{cache:'no-cache'}).then(r=>r.json())
  if(dead)return
  const places=basePlaces.map(p=>({...p}))
  const chosen=new Set(),caption=filter.querySelector('summary'),menu=filter.querySelector('div')
@@ -147,7 +147,8 @@ window.openAtlas=async root=>{
  const val=clean(input.value.trim())
  const matches=p=>(!chosen.size||chosen.has(p.cat))&&clean([p.name,p.cat,p.addr,p.street?.name].join(' ')).includes(val)
  active=places.filter(matches).sort((a,b)=>Number(!!b.lat)-Number(!!a.lat)||rank(a,b))
- const lines=val||chosen.has('Ruas')?[...roads.values()].filter(matches).sort(rank):[]
+ const visibleNames=new Set(active.map(p=>clean(p.name)))
+ const lines=val||chosen.has('Ruas')?[...roads.values()].filter(r=>matches(r)&&!visibleNames.has(clean(r.name))).sort(rank):[]
  const count=active.filter(p=>p.lat).length
  const entries=active.concat(lines)
  get('.summary').textContent=entries.length?[count&&count+' no mapa',active.length-count&&(active.length-count)+' só com morada',lines.length&&lines.length+' ruas'].filter(Boolean).join(' · '):'Sem resultados. Experimenta outro nome.'
