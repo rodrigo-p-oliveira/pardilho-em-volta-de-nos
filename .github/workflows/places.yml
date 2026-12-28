@@ -1,0 +1,44 @@
+name: Activate Places overlay
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix "$RUNNER_TEMP/cli" wrangler@4
+      - working-directory: places
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PLACES_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+        run: |
+          set -euo pipefail
+          : "${CLOUDFLARE_API_TOKEN:?Missing Cloudflare token}" "${CLOUDFLARE_ACCOUNT_ID:?Missing account}" "${PLACES_KEY:?Missing Places key}"
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID"
+          cf() { curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" "$@"; }
+          domain=$(cf "$api/workers/subdomain" | jq -er '.result.subdomain')
+          namespaces=$(cf "$api/storage/kv/namespaces?per_page=100")
+          id=$(jq -r '.result[] | select(.title=="pardilho-places-cache") | .id' <<< "$namespaces")
+          if [ -z "$id" ]; then
+            id=$(cf "$api/storage/kv/namespaces" -d '{"title":"pardilho-places-cache"}' | jq -er '.result.id')
+          fi
+          [[ "$id" =~ ^[a-f0-9]{32}$ && "$domain" =~ ^[a-z0-9-]+$ ]]
+          sed -i "s/REPLACE_WITH_KV_NAMESPACE_ID/$id/" wrangler.toml
+          cli="$RUNNER_TEMP/cli/node_modules/.bin/wrangler"
+          "$cli" deploy
+          printf '%s' "$PLACES_KEY" | "$cli" secret put PLACES_KEY
+          url="https://pardilho-places.$domain.workers.dev/points"
+          curl -fsS --retry 5 --retry-all-errors "$url" | jq -e 'type=="object"'
+          echo "$url" > ../docs/places-url.txt
+          git add ../docs/places-url.txt
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name pardilho-agent
+          git config user.email pardilho-agent@users.noreply.github.com
+          git commit -m 'Enable temporary map locations'
+          git push
