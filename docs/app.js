@@ -1,0 +1,76 @@
+const $=s=>document.querySelector(s)
+const pages={
+ mapa:['Explorar Pardilhó','Mapa','mapa','Ruas, cafés, restaurantes, empresas, património e espaços públicos.'],
+ memoria:['Memória','','','Histórias da vila, dos lugares e de quem os conhece.'],
+ dossies:['Dossiês','','','Questões em aberto sobre o território. Cada dossiê começa com perguntas a investigar.'],
+ projeto:['O projeto','','','Pardilhó em Volta de Nós é uma iniciativa independente para conhecer a vila, reunir memórias dispersas e acompanhar as decisões que mudam o território.','Uma fotografia antiga pode ajudar a localizar um caminho. Uma conversa sobre esse caminho pode revelar o que mudou e levantar perguntas sobre o que aí vem. É essa ligação que queremos fazer entre o mapa, a memória e os dossiês.','Este protótipo usa imagens ilustrativas geradas por IA. Os textos são propostas editoriais para discussão.'],
+ ribeiras:['As seis ribeiras','Memória','ria','Que nome se dava à ribeira mais próxima de tua casa? E por onde se chegava à água antes de haver estrada até à margem?','Para contar a história das seis ribeiras, queremos começar pelos percursos de quem as conhece. Uma fotografia, o nome de um barco ou a descrição de um cais podem ajudar a ligar uma memória a um ponto do mapa.'],
+ campos:['Entre a terra e a água','Memória','agua','Onde acabava o campo e começava a margem? Na paisagem que se vê de cima há caminhos que só se conhecem a pé.','Queremos reunir recordações dos caminhos de acesso às terras, dos trabalhos de cada estação e dos nomes que as famílias davam a cada parcela.'],
+ eco:['A expansão do Eco-Parque','Dossiês','eco','Que terrenos estão em estudo, que decisões já foram tomadas e o que pode mudar para quem vive em Pardilhó?','O primeiro passo é comparar as plantas municipais com os acessos previstos. Depois, identificar os percursos dos pesados e procurar medições de tráfego, ruído e qualidade do ar anteriores à expansão.'],
+ ria:['O desassoreamento da Ria','Dossiês','ria','Que canais foram intervencionados e onde foram depositados os sedimentos?','Para perceber o que mudou nas ribeiras de Pardilhó, interessa cruzar os locais e as datas das intervenções com observações de quem navega nesses canais.']
+}
+const keys=Object.keys(pages),group=label=>keys.filter(k=>pages[k][1]===label)
+const list=ids=>'<div class="list">'+ids.map(k=>'<a href="#'+k+'">'+pages[k][0]+'</a>').join('')+'</div>'
+function carousel(selector,items,delay){
+ const el=$(selector),hero=selector==='.hero'
+ let i=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,timer
+ const slides=items.map(k=>{
+ const [title,cat,img]=pages[k],a=document.createElement('a')
+ a.className='slide'+(hero?'':' tile');a.href='#'+k
+ if(hero)a.style.backgroundImage='linear-gradient(30deg,rgba(0,0,0,.8),transparent 62%),url(./'+img+'.webp)'
+ a.innerHTML=(hero?'':'<img alt="" src="./'+img+'.webp">')+'<div><small>'+cat+'</small><h2 class="'+(hero?'headline':'')+'">'+title+'</h2>'+(hero?'<span class="read">Ler a história ↗</span>':'')+'</div>'
+ el.append(a);return a})
+ slides[0].classList.add('active')
+ if(items.length<2)return
+ const controls=document.createElement('div')
+ controls.className='controls'
+ controls.innerHTML='<button aria-label="Anterior">‹</button><span></span><button aria-label="Seguinte">›</button><button class="pause"></button>'
+ el.append(controls)
+ const [prev,next,pause]=controls.querySelectorAll('button')
+ function schedule(){clearTimeout(timer);if(!paused&&!document.hidden&&!$('#home').hidden&&!$('dialog').open&&!el.matches(':focus-within')&&!(matchMedia('(hover:hover)').matches&&el.matches(':hover')))timer=setTimeout(()=>move(1),delay)}
+ function move(delta){
+ i=(i+delta+items.length)%items.length
+ slides.forEach((s,j)=>{s.classList.toggle('active',i===j);s.inert=i!==j})
+ controls.querySelector('span').textContent=(i+1)+' / '+items.length
+ pause.textContent=paused?'▶':'Ⅱ';pause.setAttribute('aria-label',paused?'Retomar rotação':'Pausar rotação');schedule()
+ }
+ prev.onclick=()=>move(-1);next.onclick=()=>move(1);pause.onclick=()=>{paused=!paused;move(0);if(!paused)pause.blur()}
+ for(const ev of ['mouseenter','mouseleave','focusin','focusout'])el.addEventListener(ev,()=>setTimeout(schedule,0))
+ document.addEventListener('visibilitychange',schedule);window.addEventListener('hashchange',()=>setTimeout(schedule,0));$('dialog').addEventListener('close',schedule);document.addEventListener('modal',schedule)
+ move(0)
+}
+const modal=$('dialog')
+function openPanel(search){
+ $('#modalHeading').textContent=search?'Pesquisar':'Menu'
+ $('#panel').innerHTML=search?'<input type="search" aria-label="Pesquisar no site" placeholder="Procurar histórias, lugares e dossiês"><div id="results"></div>':list(['mapa','memoria','dossies','projeto','ribeiras','eco'])
+ modal.showModal();document.dispatchEvent(new Event('modal'))
+ if(search){
+ const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/-/g,' ')
+ const input=$('input');input.focus()
+ input.oninput=()=>{const found=keys.filter(k=>norm(pages[k].join(' ')).includes(norm(input.value.trim())))
+ $('#results').innerHTML=found.length?list(found):'<p>Sem resultados. Experimenta «Ria» ou «Eco-Parque».</p>'}
+ input.oninput()
+ }
+}
+$('#menu').onclick=()=>openPanel(false);$('#search').onclick=()=>openPanel(true)
+modal.onclick=e=>{if(e.target.closest('a,button')||e.target===modal)modal.close()}
+function route(){
+ window.closeAtlas?.()
+ const id=location.hash.slice(1),inside=$('#inside'),home=$('#home')
+ const active=keys.includes(id)
+ home.hidden=active;inside.hidden=!active;inside.innerHTML=''
+ document.title=(active?pages[id][0]+' · ':'')+'Pardilhó em Volta de Nós'
+ inside.classList.toggle("atlas",id==="mapa")
+ if(id==="mapa"){inside.innerHTML='<h1>Explorar Pardilhó</h1>';window.openAtlas?.(inside);inside.focus()}
+ else if(active){
+ const [title,category,img,...text]=pages[id]
+ inside.innerHTML='<a href="#">← Início</a>'+(category&&id!=='mapa'?'<small>'+category+' · Em preparação</small>':'')+'<h1>'+title+'</h1>'+text.map(t=>'<p>'+t+'</p>').join('')
+ if(img)inside.innerHTML+='<img src="./'+img+'.webp" alt="">'
+ inside.innerHTML+=list(id==='memoria'?group('Memória'):id==='dossies'?group('Dossiês'):['mapa','memoria','dossies'].filter(k=>k!==id))
+ inside.focus()
+ }
+ window.scrollTo(0,0)
+}
+route();window.addEventListener('hashchange',route)
+carousel('.hero',['ribeiras','campos'],9500)
+carousel('.docs',group('Dossiês'),12500)
