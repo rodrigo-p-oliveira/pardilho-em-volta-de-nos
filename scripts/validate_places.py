@@ -145,7 +145,7 @@ def assess(p, proposals, ai, duplicate=False, *, evidence=None, today=None):
             "Propostas":" | ".join(q["ID revisão"] for q in proposals)}
 
 
-def evaluate(places, queue, opinions):
+def evaluate(places, queue, opinions, boundary=None):
     by_id = defaultdict(list)
     ids = {p["ID"] for p in places}
     if len(ids)!=len(places) or not places or "" in ids:
@@ -161,7 +161,16 @@ def evaluate(places, queue, opinions):
     for p in places:
         url = p["Fonte URL"].rstrip("/")
         dup = names[agent.normal(p["Nome"])] > 1 or (OSM.fullmatch(url) and urls[url]>1)
-        results.append(assess(p, by_id[p["ID"]], opinions.get(p["ID"]), dup))
+        result = assess(p, by_id[p["ID"]], opinions.get(p["ID"]), dup)
+        if boundary is not None and (xy := point(p["Latitude"], p["Longitude"])):
+            from scripts.caop_boundary import classify
+            location = classify(boundary, *xy)
+            result["Por verificar"] += " · DGT: " + location + " (versão por confirmar)"
+            if location != "Interior":
+                result["Divergências"] += " · Limite DGT: " + location
+                if result["Decisão proposta"] != ARCHIVE:
+                    result["Decisão proposta"] = RESEARCH
+        results.append(result)
     return results
 
 
@@ -255,7 +264,14 @@ def run():
     print("Map votes: "+json.dumps(public_votes,separators=(",",":")))
     answers = {k:answers.get(n if n is not None else k) for k,n in links.items()}
     answers = {k:v for k,v in answers.items() if v}
-    results = evaluate(places, queue, answers)
+    boundary = None
+    if os.getenv("CAOP_VALIDATION") == "true":
+        from scripts.caop_boundary import load_boundary
+        try:
+            boundary = load_boundary()
+        except Exception:
+            print("Official boundary unavailable; no geographic attestation granted.")
+    results = evaluate(places, queue, answers, boundary)
     if os.getenv("RESEARCH_VALIDATION") == "true":
         from scripts.research_places import fetch_sources, investigate
         pages = fetch_sources()
