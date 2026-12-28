@@ -1,0 +1,37 @@
+name: Sync territorial locations
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 5 * * *'
+permissions:
+  contents: read
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/1039561849512/locations/global/workloadIdentityPools/pardilho-github/providers/github
+          service_account: pardilho-data-sync@pardilho-em-volta-de-nos.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/spreadsheets.readonly
+      - run: pip install google-auth requests
+      - run: python scripts/sync_locations.py
+        env:
+          SHEETS_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+      - name: Publish changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/locations/places.csv data/locations/places.geojson
+          git diff --cached --quiet || git commit -m "Sync approved territorial locations"
+          git push
