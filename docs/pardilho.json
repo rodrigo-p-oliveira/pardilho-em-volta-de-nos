@@ -197232,6 +197232,94 @@
       "lon": -8.6246053,
       "src": "https://www.openstreetmap.org/way/298620533",
       "approx": true
+    },
+    {
+      "name": "Curval",
+      "cat": "Património",
+      "lat": 40.7914527,
+      "lon": -8.6194619,
+      "src": "https://www.openstreetmap.org/node/1498643862",
+      "approx": true
+    },
+    {
+      "name": "Percurso das Ribeiras de Pardilhó",
+      "cat": "Ria e natureza",
+      "lat": 40.802961,
+      "lon": -8.6282038,
+      "src": "https://www.openstreetmap.org/relation/20355407",
+      "approx": true
+    },
+    {
+      "name": "Rua do Corgo",
+      "cat": "Infraestruturas",
+      "lat": 40.8037316,
+      "lon": -8.6217376,
+      "src": "https://www.openstreetmap.org/way/1135807687",
+      "approx": true
+    },
+    {
+      "name": "Beco Moinhos do Carvalhall",
+      "cat": "Infraestruturas",
+      "lat": 40.7984539,
+      "lon": -8.6092999,
+      "src": "https://www.openstreetmap.org/way/1135810238",
+      "approx": true
+    },
+    {
+      "name": "Beco do Senhor do Deserto",
+      "cat": "Infraestruturas",
+      "lat": 40.7816277,
+      "lon": -8.6156806,
+      "src": "https://www.openstreetmap.org/way/250656457",
+      "approx": true
+    },
+    {
+      "name": "Beco da Adelina",
+      "cat": "Infraestruturas",
+      "lat": 40.7820914,
+      "lon": -8.6166999,
+      "src": "https://www.openstreetmap.org/way/250656824",
+      "approx": true
+    },
+    {
+      "name": "Beco da Saltoa",
+      "cat": "Infraestruturas",
+      "lat": 40.79056,
+      "lon": -8.6107407,
+      "src": "https://www.openstreetmap.org/way/250676321",
+      "approx": true
+    },
+    {
+      "name": "Beco das Martas",
+      "cat": "Infraestruturas",
+      "lat": 40.8001365,
+      "lon": -8.615763,
+      "src": "https://www.openstreetmap.org/way/250740706",
+      "approx": true
+    },
+    {
+      "name": "Beco do Maio",
+      "cat": "Infraestruturas",
+      "lat": 40.8051425,
+      "lon": -8.6296559,
+      "src": "https://www.openstreetmap.org/way/250861999",
+      "approx": true
+    },
+    {
+      "name": "Rua da Miguela",
+      "cat": "Infraestruturas",
+      "lat": 40.7812889,
+      "lon": -8.6198154,
+      "src": "https://www.openstreetmap.org/way/301127031",
+      "approx": true
+    },
+    {
+      "name": "Rio Fontela",
+      "cat": "Ria e natureza",
+      "lat": 40.8032647,
+      "lon": -8.6029091,
+      "src": "https://www.openstreetmap.org/way/404935337",
+      "approx": true
     }
   ],
   "labels": [
