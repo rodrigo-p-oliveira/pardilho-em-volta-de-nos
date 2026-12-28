@@ -16,7 +16,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL = "gemini-4-hydrogen"
+MODEL = "gemini-3.5-flash-lite"
 OVERPASS = "https://overpass-api.de/api/interpreter"
 SHEET = "1XAaRA3z5BTVOLzjWPEsEB1gdjdALXInl-lZrC4Ga5Zw"
 CATEGORIES = ["cafes", "restaurantes", "natureza", "servicos", "patrimonio",
