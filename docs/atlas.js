@@ -137,7 +137,7 @@ window.openAtlas=async root=>{
  map.on('moveend',paint)
  map.on('popupclose',()=>highlight.clearLayers())
  async function overlay(){
-  const cfg=await fetch('./places-url.txt',{cache:'no-store'})
+  const cfg=await fetch('./places-url.txt?v=1',{cache:'no-store'})
   if(!cfg.ok)return
   const url=(await cfg.text()).trim()
   if(!/^https:\/\/pardilho-places\.[a-z0-9-]+\.workers\.dev\/points$/.test(url))return
