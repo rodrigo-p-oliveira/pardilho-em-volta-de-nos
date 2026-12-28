@@ -20,12 +20,13 @@ window.openAtlas=async root=>{
  <div class="note">A cartografia e o limite da freguesia seguem o OpenStreetMap. Alguns locais podem ter mudado. As fichas sem coordenadas indicam apenas a morada. <a href="./pardilho.json" download>Dados do mapa</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap, ODbL</a> · <a href="https://cm-estarreja.pt/onde_comer">Município</a> · <a href="https://www.carnavalestarreja.pt/onde_comer">Carnaval de Estarreja</a></div>`
  const get=s=>root.querySelector(s),input=get('input'),filter=get('select'),result=get('.results')
  try{
- const {features,places,labels}=cache??=await fetch('./pardilho.json').then(r=>r.json())
+ const {features,places:basePlaces,labels}=cache??=await fetch('./pardilho.json').then(r=>r.json())
  if(dead)return
+ const places=basePlaces.map(p=>({...p}))
  const L=window.L
  map=L.map(get('#geo'),{preferCanvas:true,zoomControl:false,zoomSnap:.25,minZoom:12,maxZoom:19,maxBounds:[[40.766,-8.68],[40.826,-8.577]],maxBoundsViscosity:1,attributionControl:false})
  L.control.zoom({position:'topright',zoomInTitle:'Aproximar',zoomOutTitle:'Afastar'}).addTo(map)
- L.control.attribution({prefix:false}).addTo(map).addAttribution('<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>')
+ const credits=L.control.attribution({prefix:false}).addTo(map).addAttribution('<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>')
  const layers={},roads=new Map()
  for(const [k,[color,weight,dashArray]] of Object.entries(styles)){
  const fs=features.filter(f=>f.properties.k===k)
@@ -58,7 +59,7 @@ window.openAtlas=async root=>{
  }else if(p.lat){
  xy=[p.lat,p.lon];map.setView(xy,Math.max(16,map.getZoom()),{animate:false})
  }
- const html=`<strong>${text(p.name)}</strong><span>${text(p.cat)}</span>${p.addr?'<div>'+text(p.addr)+'</div>':''}${p.approx?'<div>Ponto representativo da área ou do percurso.</div>':''}${p.lat?'<div>'+p.lat.toFixed(6)+', '+p.lon.toFixed(6)+'</div>':''}
+ const html=`<strong>${text(p.name)}</strong><span>${text(p.cat)}</span>${p.addr?'<div>'+text(p.addr)+'</div>':''}${p.approx?'<div>Ponto representativo da área ou do percurso.</div>':''}${p.googlePoint?'<div>Localização aproximada · Google Maps</div>':p.lat?'<div>'+p.lat.toFixed(6)+', '+p.lon.toFixed(6)+'</div>':''}
  <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.lines?p.name+', Pardilhó, Portugal':address(p))}">${p.lat?'Abrir':'Pesquisar'} no Google Maps ↗</a>
  ${p.src?'<a target="_blank" rel="noopener" href="'+p.src+'">Fonte ↗</a>':''}`
  if(xy){
@@ -135,6 +136,28 @@ window.openAtlas=async root=>{
  get('.reset').onclick=()=>{filter.value=input.value='';reset();update()}
  map.on('moveend',paint)
  map.on('popupclose',()=>highlight.clearLayers())
+ async function overlay(){
+  const cfg=await fetch('./places-url.txt',{cache:'no-store'})
+  if(!cfg.ok)return
+  const url=(await cfg.text()).trim()
+  if(!/^https:\/\/pardilho-places\.[a-z0-9-]+\.workers\.dev\/points$/.test(url))return
+  const response=await fetch(url,{cache:'no-store'})
+  if(!response.ok)return
+  const points=await response.json()
+  if(dead)return
+  let added=false
+  for(const p of places){
+   const q=points[JSON.stringify([p.name,p.addr])]
+   if(p.lat||p.lines||!Number.isFinite(q?.lat)||!Number.isFinite(q.lon)||!(q.until>Date.now()))continue
+   Object.assign(p,{lat:q.lat,lon:q.lon,googlePoint:true})
+   added=true
+  }
+  if(added){
+   credits.addAttribution('Localizações aproximadas · Google Maps · <a href="https://maps.google.com/help/terms_maps/">Termos</a> · <a href="https://policies.google.com/privacy">Privacidade</a>')
+   update()
+  }
+ }
+ overlay().catch(()=>console.warn('Localizações temporárias indisponíveis'))
  update()
  }catch(e){if(!dead){get('.summary').innerHTML='Não foi possível carregar o mapa. <a href="https://www.openstreetmap.org/relation/6021239">Ver no OpenStreetMap ↗</a>';console.error(e)}}
 }
