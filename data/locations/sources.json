@@ -1,0 +1,26 @@
+[
+  {
+    "id": "osm",
+    "name": "OpenStreetMap",
+    "url": "https://www.openstreetmap.org/",
+    "status": "candidate"
+  },
+  {
+    "id": "municipio",
+    "name": "Município de Estarreja",
+    "url": "https://www.cm-estarreja.pt/",
+    "status": "candidate"
+  },
+  {
+    "id": "dados-gov",
+    "name": "Dados.gov.pt",
+    "url": "https://dados.gov.pt/",
+    "status": "candidate"
+  },
+  {
+    "id": "overture",
+    "name": "Overture Maps",
+    "url": "https://overturemaps.org/",
+    "status": "candidate"
+  }
+]
