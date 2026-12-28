@@ -6,11 +6,12 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "Smoke test or discover public OSM candidates"
+        description: "Smoke test, discover or validate existing records"
         type: choice
         options:
           - smoke
           - discover
+          - validate
         default: smoke
 permissions:
   contents: read
@@ -30,12 +31,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - if: inputs.mode == 'discover' || github.event_name == 'push'
+      - if: inputs.mode == 'discover' || inputs.mode == 'validate' || github.event_name == 'push'
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: projects/1039561849512/locations/global/workloadIdentityPools/pardilho-github/providers/github
           service_account: pardilho-data-sync@pardilho-em-volta-de-nos.iam.gserviceaccount.com
-      - if: inputs.mode == 'discover' || github.event_name == 'push'
+      - if: inputs.mode == 'discover' || inputs.mode == 'validate' || github.event_name == 'push'
         run: pip install google-auth requests
       - run: python -m unittest discover -s tests
       - if: inputs.mode == 'smoke'
@@ -51,5 +52,17 @@ jobs:
         with:
           name: territorial-review
           path: agent-output/
+          retention-days: 7
+          if-no-files-found: warn
+
+      - if: inputs.mode == 'validate'
+        run: python -m scripts.validate_places
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - if: always() && inputs.mode == 'validate'
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-summary
+          path: agent-output/validation-summary.json
           retention-days: 7
           if-no-files-found: warn

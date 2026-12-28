@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "territory": "Pardilhó, Estarreja, Portugal",
   "language": "pt-PT",
   "provider": "google-gemini",
@@ -21,5 +21,7 @@
     10,
     20
   ],
-  "partial_artifacts_enabled": true
+  "partial_artifacts_enabled": true,
+  "validation_mode": "report_only",
+  "validation_monthly": false
 }

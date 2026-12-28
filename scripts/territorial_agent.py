@@ -97,20 +97,22 @@ def candidates():
 def normal(name):
     return "".join(c for c in unicodedata.normalize("NFKD", name.casefold()) if c.isalnum())
 
-def existing_records():
+def existing_records(review=False):
     import google.auth
     from google.auth.transport.requests import AuthorizedSession
     credentials, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/spreadsheets.readonly"])
+    tab = "Review%20Queue" if review else "Places"
     response = AuthorizedSession(credentials).get(
-        f"https://sheets.googleapis.com/v4/spreadsheets/{SHEET}/values/Places!A1:R",
+        f"https://sheets.googleapis.com/v4/spreadsheets/{SHEET}/values/{tab}!A1:R",
         params={"valueRenderOption": "UNFORMATTED_VALUE"}, timeout=60)
     if response.status_code != 200:
         raise RuntimeError(f"Sheets read failed: HTTP {response.status_code}")
     rows = response.json().get("values", [])
-    required = {"Nome", "Fonte URL", "Latitude", "Longitude"}
+    required = ({"ID local","ID revisão","Categoria proposta","Latitude proposta","Longitude proposta","Fonte URL","Decisão"}
+                if review else {"Nome","Fonte URL","Latitude","Longitude"})
     if not rows or not required.issubset(rows[0]):
         raise RuntimeError("Unexpected Places headers")
-    return [dict(zip(rows[0], row + [""] * len(rows[0]))) for row in rows[1:]]
+    return [dict(zip(rows[0], row + [""] * len(rows[0]))) for row in rows[1:] if any(row)]
 
 def number(value):
     try:
@@ -165,7 +167,7 @@ class GeminiClassifier:
         self.calls = 0
         self.models_used = set()
 
-    def classify(self, batch):
+    def classify(self, batch, infer=None):
         other = FALLBACK_MODEL if self.model == MODEL else MODEL
         plan = (self.model, self.model, other, other)
         for attempt, model in enumerate(plan):
@@ -179,7 +181,7 @@ class GeminiClassifier:
             self.models_used.add(model)
             print(f"Gemini call {self.calls}/{MAX_MODEL_CALLS}: {model}, {len(batch)} candidates", flush=True)
             try:
-                result = call_gemini(batch, model)
+                result = (infer or call_gemini)(batch, model)
                 self.model = model
                 return result
             except RemoteError as exc:
