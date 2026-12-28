@@ -36,6 +36,8 @@ jobs:
         with:
           workload_identity_provider: projects/1039561849512/locations/global/workloadIdentityPools/pardilho-github/providers/github
           service_account: pardilho-data-sync@pardilho-em-volta-de-nos.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/spreadsheets
       - if: inputs.mode == 'discover' || inputs.mode == 'validate' || github.event_name == 'push'
         run: pip install google-auth requests
       - run: python -m unittest discover -s tests
