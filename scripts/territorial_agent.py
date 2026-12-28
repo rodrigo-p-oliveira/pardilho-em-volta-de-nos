@@ -12,12 +12,13 @@ import unicodedata
 from datetime import date
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = "gemini-3.5-flash-lite"
-OVERPASS = "https://overpass-api.de/api/interpreter"
+OVERPASS = "https://overpass.private.coffee/api/interpreter"
+OVERPASS_FALLBACK = "https://overpass-api.de/api/interpreter"
 SHEET = "1XAaRA3z5BTVOLzjWPEsEB1gdjdALXInl-lZrC4Ga5Zw"
 CATEGORIES = ["cafes", "restaurantes", "natureza", "servicos", "patrimonio",
               "empresas", "saude", "cultura-desporto", "comercio", "infraestruturas", "alojamento"]
@@ -36,12 +37,18 @@ def request_json(url, payload=None, headers=None, form=False, timeout=90):
         with urlopen(Request(url, data=body, headers=h), timeout=timeout) as response:
             return json.load(response)
     except HTTPError as exc:
-        raise RuntimeError(f"External request failed: HTTP {exc.code}; stopped without retry") from None
+        raise RuntimeError(f"{urlsplit(url).hostname}: HTTP {exc.code}") from None
     except (URLError, TimeoutError, ValueError):
-        raise RuntimeError("External request failed or invalid response; stopped") from None
+        raise RuntimeError(f"{urlsplit(url).hostname}: request failed or invalid response") from None
 
 def overpass(query):
-    response = request_json(OVERPASS, {"data": query}, form=True)
+    try:
+        response = request_json(OVERPASS, {"data": query}, form=True)
+    except RuntimeError as exc:
+        if not any(f"HTTP {code}" in str(exc) for code in (502, 503, 504)):
+            raise
+        print("Primary Overpass service unavailable; trying alternate once")
+        response = request_json(OVERPASS_FALLBACK, {"data": query}, form=True)
     if response.get("remark"):
         raise RuntimeError("Overpass returned an incomplete result")
     return response["elements"]
