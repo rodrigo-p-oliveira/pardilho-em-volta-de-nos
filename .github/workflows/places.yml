@@ -34,7 +34,7 @@ jobs:
           "$cli" deploy
           printf '%s' "$PLACES_KEY" | "$cli" secret put PLACES_KEY
           url="https://pardilho-places.$domain.workers.dev/points"
-          curl -fsS --retry 5 --retry-all-errors "$url" | jq -e 'type=="object"'
+          curl -fsS --retry 5 --retry-all-errors "$url" | jq -e 'type=="object"' > /dev/null
           echo "$url" > ../docs/places-url.txt
           git add ../docs/places-url.txt
           if git diff --cached --quiet; then exit 0; fi
