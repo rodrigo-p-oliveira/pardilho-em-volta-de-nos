@@ -1,0 +1,46 @@
+[
+  {
+    "id": "cafes",
+    "name": "Cafés e pastelarias"
+  },
+  {
+    "id": "restaurantes",
+    "name": "Restaurantes"
+  },
+  {
+    "id": "natureza",
+    "name": "Ria e natureza"
+  },
+  {
+    "id": "servicos",
+    "name": "Serviços e ensino"
+  },
+  {
+    "id": "patrimonio",
+    "name": "Património"
+  },
+  {
+    "id": "empresas",
+    "name": "Empresas"
+  },
+  {
+    "id": "saude",
+    "name": "Saúde e apoio"
+  },
+  {
+    "id": "cultura-desporto",
+    "name": "Cultura e desporto"
+  },
+  {
+    "id": "comercio",
+    "name": "Comércio"
+  },
+  {
+    "id": "infraestruturas",
+    "name": "Infraestruturas"
+  },
+  {
+    "id": "alojamento",
+    "name": "Alojamento"
+  }
+]
