@@ -68,6 +68,7 @@ function route(){
  else if(active){
  const [title,category,img,...text]=pages[id]
  inside.innerHTML='<a href="#">← Início</a>'+(category&&id!=='mapa'?'<small>'+category+' · Em preparação</small>':'')+'<h1>'+title+'</h1>'+text.map(t=>'<p>'+t+'</p>').join('')
+ if(id==='ria')inside.innerHTML+='<p><a href="https://www.rtp.pt/play/p9869/e624247/a-prova-dos-factos" target="_blank" rel="noopener noreferrer">A Prova dos Factos · RTP, 17 de junho de 2022 ↗</a></p>'
  if(img)inside.innerHTML+='<img src="./'+img+'.webp" alt="">'
  inside.innerHTML+=list(id==='memoria'?group('Memória'):id==='dossies'?group('Dossiês'):['mapa','memoria','dossies'].filter(k=>k!==id))
  inside.focus()
@@ -105,7 +106,7 @@ async function rede(root){
  <div role="status">A carregar…</div><div class="catalog"></div>`
  const find=s=>root.querySelector(s),q=find('input'),[f,t]=root.querySelectorAll('select'),out=find('.catalog'),status=find('[role=status]'),buttons=[...root.querySelectorAll('.views button')]
  let data
- try{const res=await fetch('./rede.json?v=2',{cache:'no-cache'});if(!res.ok)throw Error();data=await res.json()}catch{status.textContent='Não foi possível carregar a coleção. Recarrega a página.';return}
+ try{const res=await fetch('./rede.json?v=3',{cache:'no-cache'});if(!res.ok)throw Error();data=await res.json()}catch{status.textContent='Não foi possível carregar a coleção. Recarrega a página.';return}
  const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
  const themes=x=>x[5].split(',').map(s=>s.trim())
  for(const [el,values] of [[f,data.map(x=>x[4])],[t,data.flatMap(themes)]])for(const v of [...new Set(values)].sort((a,b)=>a.localeCompare(b,'pt')))el.add(new Option(v,v))
@@ -128,7 +129,7 @@ async function rede(root){
    add(card,'div',[x[4],x[6],x[8]?.split('-').reverse().join('/')].filter(Boolean).join(' · ')).className='meta'
    add(card,'h2',x[1]);add(card,'p',x[2])
    add(card,'div',x[5]).className='meta'
-   if(/^https:\/\//.test(x[3]))Object.assign(add(card,'a',(x[4]==='Blogue'?'Visitar blogue':'Ver em '+x[7])+' ↗'),{href:x[3],target:'_blank',rel:'noopener noreferrer'})
+   if(/^https:\/\//.test(x[3]))Object.assign(add(card,'a',(x[4]==='Blogue'?'Visitar blogue':x[4]==='Arquivo'?'Explorar o arquivo':'Ver em '+x[7])+' ↗'),{href:x[3],target:'_blank',rel:'noopener noreferrer'})
   }
  }
  buttons.forEach((b,i)=>b.onclick=()=>{mode=i;draw()})
