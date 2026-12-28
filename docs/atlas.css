@@ -38,3 +38,14 @@
  .atlas .note{order:6}
  .atlas .address{position:fixed;left:0;z-index:1001}
 }
+
+.atlasCats{position:relative;order:0;min-width:0;z-index:1010;font:1rem DM;color:#24221e}
+.atlasCats summary,.atlasCats>div{background:#fffcf3;border:1px solid #a69e8c;border-radius:4px;padding:11px}
+.atlasCats summary{cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;list-style:none}
+.atlasCats summary:after{content:'▾';float:right}
+.atlasCats[open] summary:after{content:'▴'}
+.atlasCats>div{position:absolute;inset:calc(100% + 4px) 0 auto;max-height:min(42svh,360px);overflow:auto;box-shadow:0 6px 20px #24221e20;padding:5px}
+.atlasCats label,.atlasCats button{display:flex;align-items:center;gap:10px;width:100%;padding:9px;cursor:pointer;font:inherit;color:inherit;text-align:left;background:none;border:none}
+.atlasCats label:hover,.atlasCats button:hover{background:#eee9da}
+.atlas .atlasCats input[type=checkbox]{appearance:auto;order:0;width:17px;height:17px;margin:0;padding:0;accent-color:#38564a}
+@media(max-width:760px){.atlasCats{order:2}}
