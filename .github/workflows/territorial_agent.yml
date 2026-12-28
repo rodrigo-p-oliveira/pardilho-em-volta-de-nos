@@ -64,6 +64,7 @@ jobs:
         run: python -m scripts.validate_places
         env:
           WRITE_VALIDATION: 'true'
+          RESEARCH_VALIDATION: 'true'
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - if: always() && inputs.mode == 'validate'
         uses: actions/upload-artifact@v4
