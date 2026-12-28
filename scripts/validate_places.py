@@ -19,7 +19,7 @@ OSM = re.compile(r"https://www\.openstreetmap\.org/(?:node|way|relation)/[0-9]+"
 DIRECTORIES = {"https://cm-estarreja.pt/onde_comer",
                "https://www.carnavalestarreja.pt/onde_comer"}
 WEIGHTS = (25, 25, 20, 15, 15)
-APPROVE, RESEARCH, REVIEW, ARCHIVE = "Aprovar", "Investigar", "Revisão humana", "Arquivar"
+APPROVE, RESEARCH, ARCHIVE = "Aprovar", "Investigar", "Arquivar"
 
 
 def point(lat, lon):
@@ -37,8 +37,10 @@ def metres(a, b):
 
 
 def decide(score, conflicts, missing, private=False):
-    if private or conflicts:
-        return REVIEW
+    if private:
+        return ARCHIVE
+    if conflicts:
+        return RESEARCH
     if missing and score < 50:
         return RESEARCH
     if score >= 90:
@@ -46,7 +48,7 @@ def decide(score, conflicts, missing, private=False):
     if score >= 75:
         return RESEARCH
     if score >= 50:
-        return REVIEW
+        return RESEARCH
     return ARCHIVE
 
 
@@ -128,7 +130,7 @@ def assess(p, proposals, ai, duplicate=False, *, evidence=None, today=None):
              15 if suggestion in CATEGORIES and risk=="clear" else 0 if suggestion=="exclude" else 10,
              0 if conflicts else 15 if independent else 5 if trusted else 0)
     score = sum(parts)
-    decision = decide(score, conflicts, missing)
+    decision = decide(score, conflicts, missing, private=(risk == "private"))
     if not conflicts and not ev.get("conflict") and (not ai or risk in (None,"uncertain")):
         decision = RESEARCH
     if ev.get("ineligible_verified") and score < 50 and not conflicts:
