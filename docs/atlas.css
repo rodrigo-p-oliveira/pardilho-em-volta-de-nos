@@ -49,3 +49,5 @@
 .atlasCats label:hover,.atlasCats button:hover{background:#eee9da}
 .atlas .atlasCats input[type=checkbox]{appearance:auto;order:0;width:17px;height:17px;margin:0;padding:0;accent-color:#38564a}
 @media(max-width:760px){.atlasCats{order:2}}
+
+.atlas .results i.category-icon{width:20px;height:20px;border-radius:0;display:grid;place-items:center}.atlas .results .category-icon svg{width:20px;height:20px;display:block;margin:0}
