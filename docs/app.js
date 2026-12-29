@@ -101,7 +101,7 @@ function archive(root,key){
 const pages={
  arquivo:['Arquivo','','','Entrevistas, artigos e documentos de Pardilhó'],
  rede:['Outros olhares','','','Blogues, fotografias, filmes e exposições sobre Pardilhó'],
- mapa:['Explorar Pardilhó','Mapa','mapa','Ruas, cafés, restaurantes, empresas, património e espaços públicos.'],
+ mapa:['Mapa','Mapa','mapa','Ruas, cafés, restaurantes, empresas, património e espaços públicos.'],
  memoria:['Memória','','','Histórias da vila, dos lugares e de quem os conhece.'],
  dossies:['Dossiês','','','Questões em aberto sobre o território. Cada dossiê começa com perguntas a investigar.'],
  projeto:['O projeto','','','Pardilhó em Volta de Nós é uma iniciativa independente para conhecer a vila, reunir memórias dispersas e acompanhar as decisões que mudam o território.','Uma fotografia antiga pode ajudar a localizar um caminho. Uma conversa sobre esse caminho pode revelar o que mudou e levantar perguntas sobre o que aí vem. É essa ligação que queremos fazer entre o mapa, a memória e os dossiês.','Este protótipo usa imagens ilustrativas geradas por IA. Os textos são propostas editoriais para discussão.'],
@@ -166,7 +166,7 @@ function route(){
  if(id==='arquivo'){archive(inside,part);inside.focus()}
  else if(id==='rede'){rede(inside);inside.focus()}
  else if(id==='memoria'){memorias(inside,part);inside.focus()}
- else if(id==="mapa"){inside.innerHTML='<h1>Explorar Pardilhó</h1>';let feed;const fieldReady=window.openAtlas?.(inside,()=>feed??=memoryFeed().catch(e=>{feed=null;throw e}))
+ else if(id==="mapa"){inside.innerHTML='<h1>Mapa</h1>';let feed;const fieldReady=window.openAtlas?.(inside,()=>feed??=memoryFeed().catch(e=>{feed=null;throw e}))
  const field=inside.querySelector('input')
  if(part&&field)fieldReady?.then(()=>{if(field.isConnected&&field.oninput&&!field.value){try{field.value=decodeURIComponent(part);field.oninput();field.openExact?.()}catch{}}})
  inside.focus()}
