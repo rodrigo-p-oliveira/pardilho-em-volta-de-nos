@@ -29,6 +29,8 @@ def main():
     credentials, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/spreadsheets.readonly"])
     session = AuthorizedSession(credentials)
     response = session.get(f"https://sheets.googleapis.com/v4/spreadsheets/{SHEET}/values/'Roadmap público'!A1:F100", timeout=30)
+    if not response.ok:
+        print("Sheets API:", response.status_code, response.text[:1000])
     response.raise_for_status()
     items = convert(response.json()["values"])
     target = Path("docs/roadmap.json")
