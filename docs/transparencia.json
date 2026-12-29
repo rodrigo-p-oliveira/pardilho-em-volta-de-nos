@@ -5,30 +5,35 @@
       "id": "TR001",
       "title": "Fontes e referências",
       "description": "As referências são apresentadas junto dos conteúdos sempre que disponíveis. Entre as fontes utilizadas estão o OpenStreetMap (cartografia), documentação municipal e o trabalho de investigação local de Marco Pereira. O artigo sobre a Ribeira da Aldeia identifica também o folheto Ribeiras de Pardilhó, da Junta de Freguesia e Ventos da Ria (junho de 2016). O catálogo completo de referências está em preparação.",
+      "status": "Disponível",
       "order": 1
     },
     {
       "id": "TR002",
       "title": "Metodologia",
       "description": "Na investigação histórica, distinguimos documentos originais, relatos posteriores e questões ainda por esclarecer. Nos lugares do mapa, avaliamos identidade, localização, limites administrativos, atualidade e concordância entre fontes. Uma ausência de resultados não demonstra que um lugar deixou de existir. A validação territorial automatizada funciona atualmente em modo de análise, sem aprovação ou publicação autónoma.",
+      "status": "Disponível",
       "order": 2
     },
     {
       "id": "TR003",
       "title": "Inteligência artificial",
       "description": "ChatGPT apoia a investigação, redação e desenvolvimento do site. O agente territorial utiliza Google Gemini (Gemini 3.5 Flash-Lite, com Gemini 3.1 Flash-Lite como alternativa configurada). A IA pode produzir erros, referências incorretas ou classificações inadequadas; os seus pareceres não substituem evidência documental. Imagens geradas por IA são ilustrações, não registos históricos.",
+      "status": "Disponível",
       "order": 3
     },
     {
       "id": "TR004",
       "title": "Financiamento e independência",
       "description": "O projeto é uma iniciativa individual independente. Não existe ainda um registo público consolidado de despesas, receitas ou apoios. A informação financeira será publicada quando estiver documentada. A independência editorial implica distinguir informação factual de opinião e identificar eventuais relações relevantes.",
+      "status": "Disponível",
       "order": 4
     },
     {
       "id": "TR005",
       "title": "Histórico de alterações",
       "description": "Dezembro de 2026 — disponibilização do mapa, criação da secção Memórias, implementação da análise territorial assistida por IA, reformulação de O Projeto e integração do roadmap com Google Sheets. A sincronização do roadmap foi testada com sucesso; a publicação de uma alteração efetiva ainda carece de validação.",
+      "status": "Disponível",
       "order": 5
     }
   ]
