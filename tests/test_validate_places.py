@@ -44,6 +44,12 @@ class Gate(unittest.TestCase):
     def test_duplicate(self):
         rows=v.evaluate([self.p,dict(self.p,ID="B")],[],{})
         self.assertTrue(all("duplicado" in r["Divergências"] for r in rows))
+    def test_boundary_does_not_override_missing_evidence(self):
+        with patch("scripts.caop_boundary.classify", return_value="Interior"):
+            result = v.evaluate([self.p], [], {"A": self.ai}, boundary=object())[0]
+        self.assertEqual(result["Decisão proposta"], v.RESEARCH)
+        self.assertIn("Cruzar fonte independente", result["Por verificar"])
+
     def test_unknown_id(self):
         with self.assertRaises(ValueError):
             v.evaluate([self.p],[{"ID local":"B"}],{})
