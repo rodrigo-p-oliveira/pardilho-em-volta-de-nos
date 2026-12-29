@@ -38,3 +38,5 @@
  .atlas .note{order:6}
  .atlas .address{position:fixed;left:0;z-index:1001}
 }
+
+.atlas .results i.category-icon{width:20px;height:20px;border-radius:0;display:grid;place-items:center}.atlas .results .category-icon svg{width:20px;height:20px;display:block;margin:0}
