@@ -236,7 +236,7 @@ async function rede(root){
 }
 
 function memorias(root,part){
- root.innerHTML=`<style>
+root.innerHTML=`<style>
  #inside .memorias{display:grid;gap:26px;margin-top:24px}
  .memorias .mem-hero{background:#25493f;color:#fff9e9;padding:clamp(24px,4vw,65px);display:grid;grid-template-columns:1.2fr 1fr;gap:25px;align-items:center}
  .memorias .mem-hero h1{font:400 clamp(32px,4vw,65px)/1.05 Georgia,serif;color:inherit;margin:12px 0}
@@ -263,39 +263,33 @@ function memorias(root,part){
  .memorias .mem-note{border-left:5px solid #a53617;background:#efe1ca;padding:22px}
  .memorias .mem-note h2{font:400 1.8rem Georgia;margin:0 0 12px}
  @media(max-width:720px){.memorias .mem-hero{grid-template-columns:1fr}}
- </style><a href="#">← Início</a><div class="memorias">
- <section class="mem-hero"><div><h1>Memórias</h1><p>Histórias da vila, dos lugares e de quem os conhece.</p><a href="#arquivo" style="color:inherit;text-decoration:underline">Explorar o arquivo ↗</a></div><figure style="margin:0"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhajkAiuhhpy9EcUj4_q55CLFuv5L3iwvA1uSEUQ2FYi7OjmIlvrNVOe4xzCozgwdJin4kVd_ILzrebXQ8zjQukNZoE8xjqQrcqYlVXGb5MVBAGfISSlsG0sNiLSZKZVHcjcqamK8UDUGo/s320/Aldeia+1.jpg" alt="Imagem da Ribeira da Aldeia, do arquivo de Marco Pereira" referrerpolicy="no-referrer"><figcaption style="font-size:.8rem;margin-top:8px;color:inherit">Ribeira da Aldeia · <a style="color:inherit" href="https://historia-estarreja-murtosa.blogspot.com/2017/05/ribeira-da-aldeia-pardilho.html" target="_blank" rel="noopener noreferrer">Fonte: Marco Pereira ↗</a></figcaption></figure></section>
- <nav class="mem-sections" aria-label="Explorar Memórias"></nav><section class="mem-detail"></section><div class="mem-tabs" aria-label="Temas de memória"></div><div role="status"></div><div class="mem-grid"></div>
- <section class="mem-note"><h2>Uma história em construção</h2><p>A cronologia histórica está em investigação. Os testemunhos e documentos disponíveis podem ser consultados nas respetivas fontes.</p><a href="#mapa">Explorar os lugares no mapa ↗</a></section>
- <section class="mem-note"><h2>Partilha a tua memória</h2><p>Fotografias, histórias de família e recordações dos lugares ajudam a preservar a memória coletiva. O canal de envio será disponibilizado numa próxima etapa.</p></section></div>`;
- const tabs=root.querySelector('.mem-tabs'),grid=root.querySelector('.mem-grid'),status=root.querySelector('[role=status]');
- const groups=[['Tudo',()=>true],['Pessoas',r=>r.type==='Entrevista'],['Lugares',r=>r.tags.some(t=>['Território','Arquitetura','Ambiente'].includes(t))||r.id==='CON-000035'],['Tradições e ofícios',r=>r.tags.some(t=>['Tradições','Construção naval','Artesanato','Trabalho'].includes(t))],['Fotografias e arquivos',r=>r.tags.includes('Fotografia')||r.type==='Arquivo'||r.id==='CON-000035']];
- const colors=['#25493f','#a53617','#304858','#84602d'];
- function draw(i){
- tabs.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
- grid.replaceChildren();
- const rows=records.filter(groups[i][1]);status.textContent=rows.length+' referências';
- if(i===0||i===2){for(const k of ['ribeiras','campos']){const a=el(grid,'a','','mem-card');a.href='#'+k;const cover=el(a,'div','','mem-cover');cover.style.background=colors[0];const img=new Image();img.src='./'+pages[k][2]+'.webp';img.alt='Imagem ilustrativa';cover.append(img);el(a,'small','História em preparação · imagem ilustrativa');el(a,'h3',pages[k][0]);el(a,'p',pages[k][3]);}}
- rows.forEach((r,j)=>{const a=el(grid,'a','','mem-card');a.href=docUrl(r);const cover=el(a,'div',r.type,'mem-cover');cover.style.background=colors[j%colors.length];if(r.preview){const img=new Image();img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onload=()=>cover.replaceChildren(img);img.src=r.preview;}el(a,'small',r.type+' · '+r.author);el(a,'h3',r.title.replace(/^Memórias de Pardilhó · /,''));el(a,'p',r.summary);});
- }
- const sections=[
- ['historia','A história de Pardilhó','Das origens à vila contemporânea.','#25493f',0],
- ['cronologia','Através do tempo','Acontecimentos e documentos por época.','#84602d',0],
- ['album','Álbum de Pardilhó','Fotografias, postais e arquivos visuais.','#304858',4],
- ['pessoas','As pessoas','Histórias de vida e testemunhos.','#a53617',1],
- ['lugares','Lugares com memória','Ribeiras, ruas e património.','#25493f',2],
- ['tradicoes','Identidade e tradições','Ofícios, festas e cultura local.','#84602d',3],
- ['comunidade','Memórias de todos nós','Contribuir para a memória coletiva.','#304858',-1]];
- const nav=root.querySelector('.mem-sections'),detail=root.querySelector('.mem-detail'),selected=sections.find(x=>x[0]===part);
- for(const [id,title,desc,color] of sections){const a=el(nav,'a','','mem-section');a.href='#memoria/'+id;a.style.setProperty('--accent',color);if(id===part)a.setAttribute('aria-current','page');el(a,'h3',title);el(a,'p',desc);el(a,'span','Explorar ↗');}
- groups.forEach(([label],i)=>{const b=el(tabs,'button',label);b.type='button';b.onclick=()=>draw(i)});
- if(!selected){el(detail,'h2','Explorar as memórias');draw(0);return}
- const back=el(detail,'a','← Todas as memórias');back.href='#memoria';
- el(detail,'h2',selected[1]);el(detail,'p',selected[2]);
- if(part==='historia'){el(detail,'p','Narrativa histórica em investigação. Os capítulos serão publicados após validação documental.');for(const title of ['Origens e povoamento','Época moderna','Século XIX','Século XX','Pardilhó contemporânea']){const p=el(detail,'p',title+' · Em preparação');}}
- if(part==='cronologia'){el(detail,'p','Datas de publicação das fontes disponíveis — não correspondem necessariamente às datas dos acontecimentos históricos.');const line=el(detail,'div','','mem-timeline');for(const r of records.filter(r=>r.date).sort((a,b)=>a.date.localeCompare(b.date))){const a=el(line,'article','');el(a,'h3',r.date);const link=el(a,'a',r.title);link.href=docUrl(r);}tabs.hidden=grid.hidden=status.hidden=true;return}
- if(part==='album'){el(detail,'p','Seleção de referências visuais. As imagens remetem para os documentos originais.');}
- if(part==='lugares'){const a=el(detail,'a','Explorar o mapa ↗');a.href='#mapa';}
- if(part==='comunidade'){el(detail,'p','Estamos a preparar um canal de contribuição e validação. Ainda não é possível enviar fotografias ou testemunhos diretamente pelo site.');tabs.hidden=grid.hidden=status.hidden=true;return}
- draw(selected[4]);
+ 
+#inside .memorias{gap:0}
+.memorias .mem-editorial-nav{display:flex;flex-wrap:wrap;gap:clamp(12px,3vw,40px);border:0;border-bottom:1px solid #a9a392;margin-bottom:36px;padding:0;align-items:center}
+.memorias .mem-editorial-nav a{padding:17px 0;border-bottom:3px solid transparent;text-decoration:none;font:1rem DM,sans-serif;color:#25493f}
+.memorias .mem-editorial-nav a[aria-current=page]{border-bottom-color:#25493f;font-weight:bold}
+.memorias .mem-lead{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center;padding:20px 0 35px}
+.memorias .mem-lead h2{font:400 clamp(30px,3.4vw,52px)/1.13 Georgia,serif;margin:12px 0 20px}
+.memorias .mem-lead figure img{width:100%;display:block;object-fit:cover}
+.memorias .mem-lead p,.memorias .mem-stories p{font:1rem/1.6 DM,sans-serif}
+.memorias .mem-stories,.memorias .mem-eras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.memorias .mem-stories article,.memorias .mem-eras article{border-top:1px solid #a9a392;padding:18px 0}
+.memorias .mem-stories h3,.memorias .mem-eras h3{font:400 25px/1.15 Georgia,serif;margin:8px 0}
+.memorias .mem-heading,.memorias .mem-community{border-top:1px solid #a9a392;padding-top:24px;margin-top:35px}
+.memorias .mem-heading{font:400 32px Georgia,serif}
+.memorias .mem-editorial small{font:12px DM,sans-serif;color:#78674d}
+.memorias .mem-editorial a{color:#25493f;text-underline-offset:4px}
+@media(max-width:750px){.memorias .mem-lead{grid-template-columns:1fr}.memorias .mem-stories,.memorias .mem-eras{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.memorias .mem-stories,.memorias .mem-eras{grid-template-columns:1fr}}
+</style><a href="#">← Início</a><div class="memorias"><section class="mem-hero"><div><h1>Memórias</h1><p>Histórias da vila, dos lugares e de quem os conhece.</p><a href="#arquivo" style="color:inherit;text-decoration:underline">Explorar o arquivo ↗</a></div><figure style="margin:0"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhajkAiuhhpy9EcUj4_q55CLFuv5L3iwvA1uSEUQ2FYi7OjmIlvrNVOe4xzCozgwdJin4kVd_ILzrebXQ8zjQukNZoE8xjqQrcqYlVXGb5MVBAGfISSlsG0sNiLSZKZVHcjcqamK8UDUGo/s320/Aldeia+1.jpg" alt="Imagem da Ribeira da Aldeia, do arquivo de Marco Pereira" referrerpolicy="no-referrer"><figcaption style="font-size:.8rem;margin-top:8px;color:inherit">Ribeira da Aldeia · <a style="color:inherit" href="https://historia-estarreja-murtosa.blogspot.com/2017/05/ribeira-da-aldeia-pardilho.html" target="_blank" rel="noopener noreferrer">Fonte: Marco Pereira ↗</a></figcaption></figure></section><nav class="mem-editorial-nav" aria-label="Temas de memória"></nav><div class="mem-editorial"></div><section class="mem-community"><h2>Que memória guardas?</h2><p>Fotografias, documentos e histórias de família. Canal de contribuição em preparação.</p></section></div>`;
+const nav=root.querySelector('.mem-editorial-nav'),content=root.querySelector('.mem-editorial');
+const topics=[['','Tudo'],['historia','História'],['cronologia','Cronologia'],['album','Álbum'],['pessoas','Pessoas'],['lugares','Lugares'],['tradicoes','Tradições']];
+const active=topics.some(x=>x[0]===part)?part:'';
+for(const [id,label] of topics){const a=el(nav,'a',label);a.href='#memoria'+(id?'/'+id:'');if(id===active)a.setAttribute('aria-current','page');}
+const lead=`<section class="mem-lead"><div><small>História · Em investigação</small><h2>Uma vila entre a terra e a água</h2><p>Das origens à atualidade, uma leitura das transformações do território, dos modos de vida e das pessoas de Pardilhó.</p><a href="#arquivo">Consultar fontes ↗</a></div><figure style="margin:0"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhajkAiuhhpy9EcUj4_q55CLFuv5L3iwvA1uSEUQ2FYi7OjmIlvrNVOe4xzCozgwdJin4kVd_ILzrebXQ8zjQukNZoE8xjqQrcqYlVXGb5MVBAGfISSlsG0sNiLSZKZVHcjcqamK8UDUGo/s320/Aldeia+1.jpg" alt="Imagem da Ribeira da Aldeia, do arquivo de Marco Pereira" referrerpolicy="no-referrer"><figcaption style="font-size:.8rem;margin-top:8px;color:#25493f">Ribeira da Aldeia · <a  href="https://historia-estarreja-murtosa.blogspot.com/2017/05/ribeira-da-aldeia-pardilho.html" target="_blank" rel="noopener noreferrer">Fonte: Marco Pereira ↗</a></figcaption></figure></section>`;
+const stories=[['tradicoes','Tradições','A arte de construir barcos','Ofícios e saberes ligados à Ria.'],['pessoas','Pessoas','Vozes de Pardilhó','Recordações e testemunhos de quem conhece a vila.'],['lugares','Lugares','As ribeiras','Lugares onde a terra encontra a água.'],['album','Álbum','Pardilhó de outros tempos','Fotografias e postais que ajudam a conhecer o passado.']];
+if(!active||active==='historia')content.insertAdjacentHTML('beforeend',lead);
+if(!active||stories.some(x=>x[0]===active)){if(!active)el(content,'h2','Fragmentos de memória','mem-heading');const grid=el(content,'div','','mem-stories');for(const [id,label,title,desc] of stories.filter(x=>!active||x[0]===active)){const a=el(grid,'article','');el(a,'small',label+' · Em preparação');el(a,'h3',title);el(a,'p',desc);const l=el(a,'a','Consultar fontes ↗');l.href=active?'#arquivo':'#memoria/'+id;}}
+if(!active||active==='cronologia'){el(content,'h2','Através do tempo','mem-heading');el(content,'small','Capítulos em preparação');const eras=el(content,'div','','mem-eras');for(const [title,desc] of [['Origens','Povoamento'],['Época moderna','Instituições e território'],['Século XIX','Transformações'],['Século XX–XXI','Memória contemporânea']]){const a=el(eras,'article','');el(a,'h3',title);el(a,'p',desc);}}
+if(active&&active!=='historia'&&active!=='cronologia'){const predicates={pessoas:r=>r.type==='Entrevista',lugares:r=>r.tags.some(t=>['Território','Arquitetura','Ambiente'].includes(t))||r.id==='CON-000035',tradicoes:r=>r.tags.some(t=>['Tradições','Construção naval','Artesanato','Trabalho'].includes(t)),album:r=>r.tags.includes('Fotografia')||r.type==='Arquivo'||r.id==='CON-000035'};el(content,'h2','Fontes disponíveis','mem-heading');const grid=el(content,'div','','mem-grid');for(const r of records.filter(predicates[active])){const a=el(grid,'a','','mem-card');a.href=docUrl(r);if(r.preview){const img=new Image();img.src=r.preview;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';a.append(img);}el(a,'small',r.type+' · '+r.author);el(a,'h3',r.title);el(a,'p',r.summary);}}
 }
