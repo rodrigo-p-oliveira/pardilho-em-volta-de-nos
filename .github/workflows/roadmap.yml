@@ -1,0 +1,40 @@
+name: Roadmap público
+on:
+  schedule:
+    - cron: '15 6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/roadmap.yml', 'scripts/sync_roadmap.py']
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: roadmap-publico
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/1039561849512/locations/global/workloadIdentityPools/pardilho-github/providers/github
+          service_account: pardilho-data-sync@pardilho-em-volta-de-nos.iam.gserviceaccount.com
+      - run: pip install google-auth requests
+      - name: Sincronizar roadmap
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/sync_roadmap.py
+          if git diff --quiet -- docs/roadmap.json; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/roadmap.json
+          git commit -m "Atualizar roadmap público"
+          git push
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
