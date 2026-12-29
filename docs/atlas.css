@@ -51,3 +51,5 @@
 @media(max-width:760px){.atlasCats{order:2}}
 
 .atlas .results i.category-icon{width:20px;height:20px;border-radius:0;display:grid;place-items:center}.atlas .results .category-icon svg{width:20px;height:20px;display:block;margin:0}
+
+.atlas .results i.category-icon{width:16px;height:16px}.atlas .results .category-icon svg{width:16px;height:16px}.atlas .results .category-icon svg,.atlas .results .category-icon svg path,#geo .map-category-icon svg,#geo .map-category-icon svg path{stroke:currentColor!important;fill:none!important;stroke-width:1.8!important}#geo .pin i.map-category-icon{display:grid;place-items:center;width:24px;height:24px;background:#fffcf3;border:1px solid #bcb49f;box-shadow:0 1px 3px #312d2844}#geo .map-category-icon svg{width:15px;height:15px;margin:0}#geo .pin:hover i.map-category-icon{background:#fff!important}
