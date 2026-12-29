@@ -8,7 +8,7 @@ const clean=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').r
 const text=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const rank=(a,b)=>a.name.localeCompare(b.name,'pt')
 let cache
-window.openAtlas=async root=>{
+window.openAtlas=async (root,readMemories)=>{
  let dead=false,map
  window.closeAtlas=()=>{dead=true;map?.remove()}
  root.innerHTML=`<aside><h1>Explorar Pardilhó</h1>
@@ -76,8 +76,9 @@ window.openAtlas=async root=>{
  const address=p=>p.lat?[p.lat,p.lon].join(','):p.name+', '+p.addr+', Pardilhó, Portugal'
  const group=p=>L.featureGroup(p.lines)
  let active=[]
+ let selectedPlace
  function details(p){
- map.closePopup();highlight.clearLayers()
+ map.closePopup();highlight.clearLayers();selectedPlace=p
  let xy
  if(p.lines){
  const bounds=group(p).getBounds()
@@ -91,7 +92,21 @@ window.openAtlas=async root=>{
  <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.lines?p.name+', Pardilhó, Portugal':address(p))}">${p.lat?'Abrir':'Pesquisar'} no Google Maps ↗</a>
  ${p.src?'<a target="_blank" rel="noopener" href="'+p.src+'">Fonte ↗</a>':''}`
  if(xy){
- L.popup({maxWidth:245,autoPanPadding:[15,15],offset:[0,-8]}).setLatLng(xy).setContent(html).openOn(map)
+ const popup=L.popup({maxWidth:260,maxHeight:Math.max(145,map.getSize().y-105),autoPanPadding:[15,15],offset:[0,-8]}).setLatLng(xy).setContent(html).openOn(map)
+ if(readMemories)readMemories().then(rows=>{
+  if(dead||!popup.isOpen())return
+  const items=rows.filter(r=>r[9]&&clean(r[9].trim())===clean(p.name.trim()))
+  if(!items.length)return
+  const box=document.createElement('div')
+  box.innerHTML=html
+  const section=document.createElement('div')
+  section.style.cssText='border-top:1px solid #bdb29d;margin-top:8px;padding-top:6px'
+  box.append(section)
+  const link=(href,title)=>{const a=document.createElement('a');a.href=href;a.textContent=title;a.style.cssText='display:block;color:#25493f;margin-top:4px';section.append(a)}
+  link('#memoria/local/'+encodeURIComponent(items[0][9]),'Memórias deste lugar →')
+  for(const r of items.slice(0,2))link('#memoria/'+r[2],r[1])
+  popup.setContent(box)
+ }).catch(()=>{})
  if(innerWidth<761)get('.canvas').scrollIntoView({block:'nearest'})
  }else{
  map.closePopup()
@@ -161,10 +176,11 @@ window.openAtlas=async root=>{
  result.scrollTop=0;paint()
  }
  input.oninput=update
+ input.openExact=()=>{const p=active.find(p=>clean(p.name)===clean(input.value.trim()));if(p)details(p)}
  input.onkeydown=e=>{if(e.key==='Enter')result.querySelector('button')?.click()}
  get('.reset').onclick=()=>{input.value='';reset();clearCats()}
  map.on('moveend',paint)
- map.on('popupclose',()=>highlight.clearLayers())
+ map.on('popupclose',()=>{selectedPlace=null;highlight.clearLayers()})
  async function overlay(){
   const cfg=await fetch('./places-url.txt?v=1',{cache:'no-store'})
   if(!cfg.ok)return
@@ -183,7 +199,7 @@ window.openAtlas=async root=>{
   }
   if(added){
    credits.addAttribution('Localizações aproximadas · Google Maps · <a href="https://maps.google.com/help/terms_maps/">Termos</a> · <a href="https://policies.google.com/privacy">Privacidade</a>')
-   update()
+   const keep=selectedPlace;update();if(keep)details(keep)
   }
  }
  overlay().catch(()=>console.warn('Localizações temporárias indisponíveis'))
