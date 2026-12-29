@@ -320,7 +320,7 @@ if(cards.length){
  const card=el(grid,'article','');el(card,'small',label+(live?'':' · Em preparação'));el(card,'h3',title);el(card,'p',desc);el(card,'a',live?'Ler memória →':'Consultar fontes ↗').href=url
  }
 }
-if(!active||active==='cronologia'){el(content,'h2','Através do tempo','mem-heading');el(content,'small','Capítulos em preparação');const eras=el(content,'div','','mem-eras');for(const [title,desc] of [['Origens','Povoamento'],['Época moderna','Instituições e território'],['Século XIX','Transformações'],['Século XX–XXI','Memória contemporânea']]){const a=el(eras,'article','');el(a,'h3',title);el(a,'p',desc);}}
+if(!active||active==='cronologia')memTimeline(content,rows,active)
 if(active&&active!=='historia'&&active!=='cronologia'){const predicates={pessoas:r=>r.type==='Entrevista',lugares:r=>r.tags.some(t=>['Território','Arquitetura','Ambiente'].includes(t))||r.id==='CON-000035',tradicoes:r=>r.tags.some(t=>['Tradições','Construção naval','Artesanato','Trabalho'].includes(t)),album:r=>r.tags.includes('Fotografia')||r.type==='Arquivo'||r.id==='CON-000035'};el(content,'h2','Fontes disponíveis','mem-heading');const grid=el(content,'div','','mem-grid');for(const r of records.filter(predicates[active])){const a=el(grid,'a','','mem-card');a.href=docUrl(r);if(r.preview){const img=new Image();img.src=r.preview;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';a.append(img);}el(a,'small',r.type+' · '+r.author);el(a,'h3',r.title);el(a,'p',r.summary);}}
 }
 
@@ -374,7 +374,7 @@ function leituraAlbum(root,row){
  const dates=el(page,'div','','dates')
  for(const line of timeline.split('\n')){
  const i=line.indexOf('|');if(i<1)continue
- const item=el(dates,'div','');el(item,'b',line.slice(0,i).trim());item.append(line.slice(i+1).trim())
+ const item=el(dates,'div','');el(item,'b',line.slice(0,i).trim());item.append(line.slice(i+1).split('|')[0].trim())
  }}
  const external=/^https:\/\/[^\s]+$/i.test(url)
  if(source||credit||external||place){
@@ -392,4 +392,105 @@ function leituraAlbum(root,row){
  el(page,'small','Também no arquivo');const more=el(page,'div','','edges more')
  for(const r of related)el(more,'a',r.title+' →').href=docUrl(r)
  }
+}
+
+function memYear(label){
+ const decade=label.match(/^anos\s+(\d\d)\b/i)
+ if(decade)return 1900+Number(decade[1])
+ const year=label.match(/\b(\d{3,4})\b/)
+ if(year)return Number(year[1])
+ const century=label.match(/s[ée]c(?:ulo|\.)?\s+([ivx]+)\b/i)
+ if(!century)return Infinity
+ const nums=[...century[1].toUpperCase()].map(c=>({I:1,V:5,X:10})[c])
+ return (nums.reduce((s,n,i)=>s+(n<nums[i+1]?-n:n),0)-1)*100+1
+}
+function memEvents(rows){
+ return rows.filter(r=>r[5]==='Publicado').flatMap(row=>(row[10]||'').split('\n').flatMap(line=>{
+  const [date,title,context]=line.split('|').map(s=>s.trim())
+  if(!date||!title)return []
+  const sentence=row[4].split(/\n+|(?<=[.!?])\s+/).find(s=>s.toLowerCase().includes(date.toLowerCase()))
+  return [{date,title,year:memYear(date),row,context:context||sentence||row[7]||row[12]||''}]
+ })).sort((a,b)=>a.year-b.year)
+}
+function memTimeline(parent,rows,active){
+ const events=memEvents(rows)
+ if(!events.length)return
+ const box=el(parent,'section','','mem-time')
+ box.setAttribute('aria-label','Cronologia de Pardilhó')
+ const css=el(box,'style','')
+ css.textContent=`
+ .mem-time{--green:#25493f;--rust:#945027;margin:26px 0 0;padding-top:18px;border-top:1px solid #a9a392;min-width:0;color:var(--green)}
+ .mem-time .mt-head,.mem-time .mt-controls,.mem-time .mt-links{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+ .mem-time .mt-head{justify-content:space-between}
+ #inside .mem-time h2{font:400 32px Georgia,serif;margin:0;letter-spacing:-.03em}
+ .mem-time .mt-controls button{border:1px solid #b5ae96;border-radius:50%;font:21px Georgia;min-width:40px;min-height:40px;color:var(--green)}
+ .mem-time button:disabled{opacity:.35;cursor:default}
+ .mem-time button:focus-visible{outline:2px solid var(--rust);outline-offset:-2px}
+ .mem-time .mt-track{display:flex;overflow-x:auto;scrollbar-width:thin;padding:6px 0 12px;margin:12px 0 6px}
+ .mem-time .mt-track button{position:relative;flex:1 0 112px;min-width:0;color:var(--green);font:22px Georgia,serif;padding:8px 4px 26px;overflow-wrap:anywhere}
+ .mem-time .mt-track button:before{content:'';position:absolute;bottom:9px;left:0;width:100%;height:1px;background:#a9a392}
+ .mem-time .mt-track button:after{content:'';position:absolute;bottom:4px;left:50%;width:11px;height:11px;background:#f7efe0;border:1px solid currentColor;border-radius:50%;transform:translateX(-50%);box-sizing:border-box}
+ .mem-time .mt-track button[aria-pressed=true],.mem-time button:enabled:hover{color:var(--rust)}
+ .mem-time .mt-track button[aria-pressed=true]:after{background:currentColor;box-shadow:0 0 0 4px #f7efe0,0 0 0 5px currentColor}
+ .mem-time .mt-panel{background:#eee5d3;border-left:3px solid var(--green);padding:20px clamp(16px,3vw,34px);overflow-wrap:anywhere}
+ #inside .mem-time h3{margin:8px 0;font:400 clamp(24px,3vw,34px)/1.12 Georgia,serif}
+ #inside .mem-time p{font:18px/1.5 Georgia,serif;margin:8px 0 16px;color:#292b23}
+ .mem-time .mt-links{font:14px DM,sans-serif;gap:12px 24px}
+ .mem-time .mt-links a{text-decoration:underline}
+ .mem-time select{max-width:100%;background:transparent;color:inherit;padding:7px;border:1px solid #a9a392;font:inherit}
+ .memorias .mem-editorial{min-width:0}
+ @media(max-width:600px){.mem-time .mt-track button{flex-basis:86px;font-size:18px}#inside .mem-time h2{font-size:25px}.mem-time .mt-controls{gap:6px}}
+ `
+ const head=el(box,'div','','mt-head')
+ el(head,'h2','Através do tempo')
+ const controls=el(head,'div','','mt-controls')
+ const options=[...new Set(events.map(e=>e.row[3]))]
+ let filter
+ if(options.length>1){
+  filter=el(controls,'select','');filter.setAttribute('aria-label','Filtrar por tema')
+  el(filter,'option','Todos os temas').value=''
+  for(const name of options)el(filter,'option',name).value=name
+  filter.onchange=draw
+ }
+ const arrow=(v,label)=>{const b=el(controls,'button',v);b.setAttribute('aria-label',label);return b}
+ const prev=arrow('←','Momento anterior'),count=el(controls,'small',''),next=arrow('→','Momento seguinte')
+ const track=el(box,'div','','mt-track'),panel=el(box,'div','','mt-panel')
+ panel.setAttribute('aria-live','polite');panel.setAttribute('aria-atomic','true')
+ function draw(){
+  const list=filter?.value?events.filter(e=>e.row[3]===filter.value):events
+  track.replaceChildren()
+  let current=0
+  const buttons=list.map((e,i)=>{
+   const b=el(track,'button',e.date)
+   b.setAttribute('aria-label',e.date+' · '+e.title)
+   b.onclick=()=>select(i)
+   b.onkeydown=ev=>{
+    const j={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:list.length-1}[ev.key]
+    if(buttons[j]){ev.preventDefault();select(j);buttons[j].focus({preventScroll:true})}
+   }
+   return b
+  })
+  function select(i){
+   if(!list[i])return
+   current=i
+   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+   const rect=buttons[i].getBoundingClientRect(),rail=track.getBoundingClientRect()
+   track.scrollLeft+=rect.left-rail.left+(rect.width-rail.width)/2
+   prev.disabled=i===0;next.disabled=i===list.length-1;count.textContent=(i+1)+' / '+list.length
+   panel.replaceChildren()
+   const {row,date,title,context}=list[i]
+   el(panel,'small',[date,row[9]||row[3]].join(' · '))
+   el(panel,'h3',title)
+   if(context)el(panel,'p',context)
+   const links=el(panel,'div','','mt-links')
+   const read=el(links,'a','Ler memória →');read.href='#memoria/'+row[2];read.title=row[1]
+   if(row[9])el(links,'a','Ver no mapa ↗').href='#mapa/'+encodeURIComponent(row[9])
+   const source=records.find(r=>r.id===row[8])
+   if(source)el(links,'a','Ver no arquivo ↗').href=docUrl(source)
+   else if(/^https:\/\/[^\s]+$/i.test(row[13]))el(links,'a','Consultar fonte ↗').href=row[13]
+   if(!active)el(links,'a','Cronologia completa →').href='#memoria/cronologia'
+  }
+  prev.onclick=()=>select(current-1);next.onclick=()=>select(current+1);select(0)
+ }
+ draw()
 }
