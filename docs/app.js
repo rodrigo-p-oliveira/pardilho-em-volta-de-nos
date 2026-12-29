@@ -128,7 +128,7 @@ function carousel(selector,items,delay){
  controls.innerHTML='<button aria-label="Anterior">‹</button><span></span><button aria-label="Seguinte">›</button><button class="pause"></button>'
  el.append(controls)
  const [prev,next,pause]=controls.querySelectorAll('button')
- function schedule(){clearTimeout(timer);if(!paused&&!document.hidden&&!$('#home').hidden&&!$('dialog').open&&!el.matches(':focus-within')&&!(matchMedia('(hover:hover)').matches&&el.matches(':hover')))timer=setTimeout(()=>move(1),delay)}
+ function schedule(){clearTimeout(timer);if(!paused&&!document.hidden&&!$('#home').hidden&&!document.querySelector('dialog[open]')&&!el.matches(':focus-within')&&!(matchMedia('(hover:hover)').matches&&el.matches(':hover')))timer=setTimeout(()=>move(1),delay)}
  function move(delta){
  i=(i+delta+items.length)%items.length
  slides.forEach((s,j)=>{s.classList.toggle('active',i===j);s.inert=i!==j})
@@ -545,14 +545,55 @@ function placePage(root,rows){
  .place-read .entry{display:block;border-top:1px solid #bdb29d;padding:13px 0}
  .place-read .entry:hover,.place-read .photos a:hover{color:#945027}
  `)
+ el(page,'style',`
+ #inside .place-read .welcome{display:grid;grid-template-columns:1fr 1.12fr;gap:5%;align-items:center;padding:clamp(20px,3vw,42px) 0}
+ .place-read .eyebrow{font:700 12px DM;letter-spacing:.13em;color:#8e492c;text-transform:uppercase}
+ #inside .place-read .welcome h1{font-size:clamp(36px,4.35vw,64px);margin:14px 0}
+ #inside .place-read .welcome p{font-size:clamp(18px,1.45vw,22px);max-width:44ch;margin:16px 0 23px}
+ .place-read .primary{display:inline-flex;align-items:center;gap:20px;background:#25493f;color:#fff9e9;padding:14px 19px;font-weight:bold;text-decoration:none}
+ .place-read .primary span{font-size:13px;color:#eddfbc;font-weight:400}
+ .place-read .cover{padding:9px;background:#fffaf0;box-shadow:0 3px 11px #6444201c;min-width:0}
+ #inside .place-read .cover img{display:block;width:100%;height:clamp(215px,19vw,300px);margin:0 0 8px}
+ .place-read .cover span{display:flex;justify-content:space-between;font:13px DM;gap:6px;flex-wrap:wrap}
+ #inside .place-read .question{margin:0 0 16px}
+ .place-read .discover{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .place-read .clay{display:grid;grid-template-columns:36px 1fr auto;grid-template-areas:'ic t n' '. d d' '. a a';gap:10px 12px;align-items:center;text-align:left;background:#eed4c4;padding:19px 22px;color:#612f28}
+ .place-read .clay:hover,.place-read .clay:focus-visible{box-shadow:inset 4px 0 #88422e}
+ .place-read .clay:hover b{text-decoration:underline}
+ .place-read .clay svg{grid-area:ic;width:25px;height:25px;color:#88422e}
+ .place-read .clay strong{grid-area:t;font:24px/1.1 Georgia;letter-spacing:-.02em}
+ .place-read .clay em{grid-area:n;font:14px DM;color:#88422e}
+ .place-read .clay span{grid-area:d;font:16px/1.4 DM;color:#553b31}
+ .place-read .clay b{grid-area:a;font-size:14px}
+ .place-read dialog{width:min(820px,94vw);max-height:88dvh;overflow:auto;color:#25493f;padding:22px}
+ .place-read .dismiss{float:right;font-size:24px}
+ #inside .place-read dialog h2{margin-top:0}
+ .place-read dialog .mem-time{margin-top:0;border:0}
+ @media(max-width:800px){#inside .place-read .welcome{grid-template-columns:1fr;gap:18px}.place-read .discover{grid-template-columns:1fr}.place-read .clay{grid-template-columns:25px 1fr auto;padding:15px;gap:8px}.place-read .clay strong{font-size:20px}.place-read .clay span,.place-read .clay em{font-size:13px}#inside .place-read .cover img{height:180px}}
+`)
  const bar=el(page,'div','','pbar')
- el(bar,'a','← Memórias / Lugares').href='#memoria/lugares'
- el(bar,'a','Ver no mapa ↗').href='#mapa/'+encodeURIComponent(name)
- el(page,'h1',name)
+ el(bar,'a','← Todos os lugares').href='#memoria/lugares'
+ el(bar,'a','Localizar no mapa ↗').href='#mapa/'+encodeURIComponent(name)
  const pilot=rows.find(r=>r[8]==='CON-000035'&&name==='Ribeira da Aldeia')
- const intro=rows[0][7]||rows[0][12]
- if(intro)el(page,'p',intro)
- const photos=el(page,'div','','photos')
+ const first=pilot||rows[0]
+ const welcome=el(page,'div','','welcome'),intro=el(welcome,'div','')
+ el(intro,'div','Memórias de Pardilhó · Lugares','eyebrow')
+ el(intro,'h1',name)
+ el(intro,'p',pilot?'Uma margem da ria onde se construíam barcos e se descarregavam mercadorias. Em 1973, a procissão de São Pedro chegou até aqui.':first[7]||first[12]||'')
+ const read=el(intro,'a',pilot?'Ler a história da ribeira':'Ler a história','primary')
+ read.href='#memoria/'+first[2]
+ el(read,'span',Math.ceil(first[4].trim().split(/\s+/).length/220)+' min →')
+ for(const r of rows.filter(r=>r!==first))el(intro,'a',r[1]+' →','entry').href='#memoria/'+r[2]
+ const icons=['M3 4H21V20H3Z M3 16L9 10L15 16L18 13L21 16 M15 8h2','M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20','M12 2A10 10 0 1 1 11.99 2 M12 6V12L17 15','M12 3A4 4 0 1 1 11.99 3 M4 21Q4 14 12 14T20 21','M2 4H22V9H2Z M4 9V21H20V9 M10 13H14','M2 6L9 3L15 6L22 3V18L15 21L9 18L2 21Z M9 3V18 M15 6V21']
+ const parts=[]
+ function panel(title){
+  const d=el(page,'dialog','');d.setAttribute('aria-label',title)
+  const close=el(d,'button','×','dismiss');close.setAttribute('aria-label','Fechar');close.onclick=()=>d.close()
+  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('a'))d.close()})
+  if(title!=='Cronologia')el(d,'h2',title)
+  return d
+ }
+ const album=panel('Fotografias'),photos=el(album,'div','','photos')
  function imageLink(url,src,caption){
   const a=el(photos,'a','');a.href=url;a.target='_blank';a.rel='noopener noreferrer'
   const img=el(a,'img','');img.alt=caption;img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();img.src=src
@@ -561,18 +602,44 @@ function placePage(root,rows){
  const sources=records.filter(rec=>rows.some(r=>r[8]===rec.id))
  for(const rec of sources)if(rec.preview)imageLink(rec.url,rec.preview,rec.id==='CON-000035'?'Álbum histórico · Marco Pereira':rec.title)
  if(pilot)imageLink('https://www.cde-natacao.pt/l/cde-natacao-marcou-presenca-na-inauguracao-da-ribeira-d-aldeia/','https://7af0a75518.clvaw-cdnwnd.com/f0200fdc95989d20d3034ac55ace0f9d/200000400-b04bbb04be/2022_06_27_Ribeira%20D-Aldeia.JPG?ph=7af0a75518','Junho de 2022 · Clube Desportivo de Estarreja')
- el(page,'h2','Memórias deste lugar')
- for(const r of rows)el(page,'a',r[1]+' →','entry').href='#memoria/'+r[2]
- memTimeline(page,rows,'local')
- if(pilot){
- const people=['Manuel Dias Bastos','José Duarte da Silva','Diniz Tavares de Matos'].filter(n=>pilot[4].includes(n))
+
+ const total=photos.childElementCount
+ if(total){
+  const cover=el(welcome,'button','','cover')
+  const pic=photos.lastElementChild.querySelector('img').cloneNode()
+  pic.onerror=()=>pic.remove();cover.append(pic)
+  const cap=el(cover,'span',pilot?'Ribeira da Aldeia, junho de 2022':name)
+  el(cap,'b',total===1?'Ver fotografia →':'Ver as '+total+' fotografias →')
+  cover.onclick=()=>album.showModal()
+  parts.push([0,'Fotografias',total===1?'1 imagem':total+' imagens',pilot?'O postal dos anos 60 e a prova de natação de 2022.':'Imagens de '+name+'.','Ver fotografias',album])
+ }else welcome.style.gridTemplateColumns='1fr'
+ const events=memEvents(rows)
+ if(events.length){
+  const d=panel('Cronologia')
+  parts.push([2,'Cronologia',events.length===1?'1 momento':events.length+' momentos',pilot?'Da descarga de mercadorias ao parque de merendas.':'As datas que marcaram este lugar.','Percorrer a cronologia',d])
+ }
+ const people=pilot?['Manuel Dias Bastos','José Duarte da Silva','Diniz Tavares de Matos'].filter(n=>pilot[4].includes(n)):[]
  if(people.length){
- el(page,'h2','Pessoas mencionadas')
- for(const n of people)el(page,'a',n+' →','entry').href='#memoria/'+pilot[2]+'/pessoa/'+encodeURIComponent(n)
- }}
+  const d=panel('Pessoas')
+  for(const n of people)el(d,'a',n+' →','entry').href='#memoria/'+pilot[2]+'/pessoa/'+encodeURIComponent(n)
+  parts.push([3,'Pessoas',people.length===1?'1 nome':people.length+' nomes','Os homens que construíam e reparavam barcos no estaleiro.','Conhecer as pessoas',d])
+ }
  const related=records.filter(rec=>!sources.includes(rec)&&rows.some(r=>(r[11]||'').split(',').map(s=>s.trim()).includes(rec.id)))
- for(const [label,list] of [['Fontes sobre o lugar',sources],['Também no arquivo de Pardilhó',related]]){
-  if(list.length)el(page,'h2',label)
-  for(const rec of list)el(page,'a',rec.type+' · '+rec.title+' →','entry').href=docUrl(rec)
+ const count=sources.length+related.length
+ if(count){
+  const d=panel('Arquivo')
+  for(const [label,list] of [['Fontes sobre o lugar',sources],['Também no arquivo de Pardilhó',related]]){
+   if(list.length)el(d,'h3',label)
+   for(const rec of list)el(d,'a',rec.type+' · '+rec.title+' →','entry').href=docUrl(rec)
+  }
+  parts.push([4,'Arquivo',count===1?'1 fonte':count+' fontes',pilot?'Um artigo sobre a ribeira, um vídeo e uma entrevista sobre Pardilhó.':'Fontes e documentos relacionados.','Consultar o arquivo',d])
+ }
+ if(parts.length)el(page,'h2','Para saber mais','question')
+ const grid=el(page,'div','','discover')
+ for(const [i,title,num,desc,action,d] of parts){
+  const card=el(grid,'button','','clay')
+  card.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="'+icons[i]+'"/></svg>'
+  el(card,'strong',title);el(card,'em',num);el(card,'span',desc);el(card,'b',action+' →')
+  card.onclick=()=>{d.showModal();if(i===2&&!d.querySelector('.mem-time'))memTimeline(d,rows,'local')}
  }
 }
