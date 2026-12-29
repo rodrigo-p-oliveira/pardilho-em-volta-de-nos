@@ -238,10 +238,10 @@ async function rede(root){
 function memorias(root,part){
 root.innerHTML=`<style>
  #inside .memorias{display:grid;gap:26px;margin-top:24px}
- .memorias .mem-hero{background:#25493f;color:#fff9e9;padding:clamp(24px,4vw,65px);display:grid;grid-template-columns:1.2fr 1fr;gap:25px;align-items:center}
- .memorias .mem-hero h1{font:400 clamp(32px,4vw,65px)/1.05 Georgia,serif;color:inherit;margin:12px 0}
+ .memorias .mem-hero{background:#25493f;color:#fff9e9;padding:clamp(22px,3vw,44px);display:grid;grid-template-columns:1.2fr 1fr;gap:25px;align-items:center}
+ .memorias .mem-hero h1{font:400 clamp(32px,4vw,65px)/1.05 Georgia,serif;color:inherit;margin:8px 0}
  .memorias .mem-hero p{color:inherit;max-width:48ch}
- .memorias .mem-hero img{width:100%;height:100%;max-height:300px;object-fit:cover;margin:0}
+ .memorias .mem-hero img{width:100%;height:100%;max-height:250px;object-fit:cover;margin:0}
  .memorias .mem-sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
  .memorias .mem-section{display:flex;flex-direction:column;gap:10px;padding:22px;border-top:5px solid var(--accent);background:#fffcf3;color:#25493f;text-decoration:none}
  .memorias .mem-section h3{font:400 1.65rem Georgia;margin:0}
@@ -265,8 +265,8 @@ root.innerHTML=`<style>
  @media(max-width:720px){.memorias .mem-hero{grid-template-columns:1fr}}
  
 #inside .memorias{gap:0}
-.memorias .mem-editorial-nav{display:flex;flex-wrap:wrap;gap:clamp(12px,3vw,40px);border:0;border-bottom:1px solid #a9a392;margin-bottom:36px;padding:0;align-items:center}
-.memorias .mem-editorial-nav a{padding:17px 0;border-bottom:3px solid transparent;text-decoration:none;font:1rem DM,sans-serif;color:#25493f}
+.memorias .mem-editorial-nav{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:clamp(16px,2.4vw,36px);border:0;border-bottom:1px solid #a9a392;margin-bottom:22px;padding:0;align-items:center}
+.memorias .mem-editorial-nav a{padding:12px 0;border-bottom:3px solid transparent;text-decoration:none;font:1rem DM,sans-serif;color:#25493f}
 .memorias .mem-editorial-nav a[aria-current=page]{border-bottom-color:#25493f;font-weight:bold}
 .memorias .mem-lead{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center;padding:20px 0 35px}
 .memorias .mem-lead h2{font:400 clamp(30px,3.4vw,52px)/1.13 Georgia,serif;margin:12px 0 20px}
