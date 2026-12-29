@@ -72,10 +72,11 @@ jobs:
       - if: (inputs.mode == 'validate' || inputs.mode == 'monthly' || github.event_name == 'schedule')
         run: python -m scripts.validate_places
         env:
-          WRITE_VALIDATION: 'true'
+          WRITE_VALIDATION: ${{ (inputs.mode == 'monthly' || github.event_name == 'schedule') && 'false' || 'true' }}
           RESEARCH_VALIDATION: 'true'
           CAOP_VALIDATION: 'true'
           PUBLISH_APPROVED: 'false'
+          DISCOVER_CANDIDATES: ${{ (inputs.mode == 'monthly' || github.event_name == 'schedule') && 'true' || 'false' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - if: always() && (inputs.mode == 'validate' || inputs.mode == 'monthly' || github.event_name == 'schedule')
         uses: actions/upload-artifact@v4
