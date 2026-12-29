@@ -21,6 +21,9 @@ def rows_for(results, day, existing):
     return rows
 
 def write_results(results, day):
+    return append_history(TAB, HEADERS, rows_for(results, day, []))
+
+def append_history(tab, headers, candidates):
     import google.auth
     from google.auth.transport.requests import AuthorizedSession
     from scripts.territorial_agent import SHEET
@@ -33,14 +36,26 @@ def write_results(results, day):
             raise RuntimeError(f"Sheets request failed: HTTP {response.status_code}")
         return response.json()
     meta = call("GET", base, params={"fields":"sheets(properties(title)" + ")"})
-    if TAB not in [s["properties"]["title"] for s in meta["sheets"]]:
-        call("POST", base+":batchUpdate", json={"requests":[{"addSheet":{"properties":{"title":TAB,"gridProperties":{"frozenRowCount":1}}}}]})
-    url = base+"/values/"+quote("'"+TAB+"'!A:S", safe="")
+    if tab not in [s["properties"]["title"] for s in meta["sheets"]]:
+        call("POST", base+":batchUpdate", json={"requests":[{"addSheet":{"properties":{"title":tab,"gridProperties":{"frozenRowCount":1}}}}]})
+    url = base+"/values/"+quote("'"+tab+"'!A:"+chr(64+len(headers)), safe="")
     values = call("GET", url).get("values", [])
-    if values and values[0] != HEADERS:
+    if values and values[0] != headers:
         raise RuntimeError("Unexpected AI Validation headers")
-    rows = rows_for(results, day, [r[0] for r in values[1:] if r])
-    pending = rows if values else [HEADERS, *rows]
+    existing = {r[0] for r in values[1:] if r}
+    rows = [r for r in candidates if r[0] not in existing]
+    pending = rows if values else [headers, *rows]
     if pending:
         call("POST", url+":append", params={"valueInputOption":"RAW","insertDataOption":"INSERT_ROWS"}, json={"values":pending})
     return len(rows)
+
+
+def write_evidence(records):
+    headers = ["ID evidência", "ID local", "URL", "Editor", "Tipo", "Data", "SHA256"]
+    rows = {}
+    for record in records:
+        for ev in record.get("evidence", []):
+            payload = [record["id"], ev["url"], ev["publisher"], ev["kind"], ev["verified_on"], ev["sha256"]]
+            key = "EV-" + hashlib.sha256(json.dumps(payload, ensure_ascii=False).encode()).hexdigest()[:24]
+            rows[key] = [key, *payload]
+    return append_history("AI Evidence", headers, list(rows.values()))
