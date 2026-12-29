@@ -36,11 +36,33 @@ def sync(session, tab, filename):
         return
     target.write_text(json.dumps({"updated": date.today().isoformat(), "items": items}, ensure_ascii=False, indent=2) + "\n")
 
+def sync_sources(session):
+    response = session.get("https://sheets.googleapis.com/v4/spreadsheets/1KQh1ahAuab1RkMrUzCUkaRPw5YllDzZonj1qopJOV0Y/values/Fontes!A1:J1000", timeout=30)
+    response.raise_for_status()
+    rows = response.json()["values"]
+    if rows[0] != ["ID", "Título", "Autor", "Data publicação", "URL", "Localizador", "ID arquivo", "Estado", "Referência original", "Publicar catálogo"]:
+        raise ValueError("Unexpected source headers")
+    items, seen = [], set()
+    for raw in rows[1:]:
+        row = (raw + [""] * 10)[:10]
+        ident, title, _, _, url, _, _, status, _, publish = map(lambda x: str(x).strip(), row)
+        if publish != "Sim":
+            continue
+        if not ident or not title or ident in seen:
+            raise ValueError("Invalid public source")
+        seen.add(ident)
+        items.append(dict(id=ident, title=title, status=status or "Em revisão", url=url if ident != "FON-001" and url.startswith("https://") else ""))
+    target = Path("docs/fontes.json")
+    if target.exists() and json.loads(target.read_text())["items"] == items:
+        return
+    target.write_text(json.dumps({"updated": date.today().isoformat(), "note": "Inventário de referências; a inclusão não constitui validação documental.", "items": items}, ensure_ascii=False, indent=2) + "\n")
+
 def main():
     credentials, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/spreadsheets.readonly"])
     session = AuthorizedSession(credentials)
     sync(session, "Roadmap público", "docs/roadmap.json")
     sync(session, "Transparência pública", "docs/transparencia.json")
+    sync_sources(session)
 
 if __name__ == "__main__":
     main()
