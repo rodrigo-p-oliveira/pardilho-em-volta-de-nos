@@ -170,13 +170,7 @@ def evaluate(places, queue, opinions, boundary=None):
                 if intersects_natural(boundary, url):
                     location = "Interior"
             result["Por verificar"] += " · DGT: " + location + " (versão por confirmar)"
-            opinion = opinions.get(p["ID"]) or {}
-            if (location == "Interior" and not any(x not in ("Categoria divergente",) for x in result["Divergências"].split(" · ") if x) and not dup
-                    and opinion.get("risk") == "clear" and opinion.get("category") in CATEGORIES
-                    and (OSM.fullmatch(url) or url in DIRECTORIES)
-                    and p["Estado"] != "Encerrado" and p["Validação"] != "Rejeitado"):
-                result["Decisão proposta"] = APPROVE
-                result["Análise IA"] += " · Aprovação editorial comunitária; não constitui certificação oficial."
+            # A geographic match alone never overrides the evidence gate in assess().
             if location != "Interior":
                 result["Divergências"] += " · Limite DGT: " + location
                 if result["Decisão proposta"] != ARCHIVE:
