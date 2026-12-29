@@ -1,0 +1,40 @@
+{
+  "updated": "2026-12-29",
+  "items": [
+    {
+      "id": "RD001",
+      "title": "Mapa",
+      "description": "Lugares, serviços e património da freguesia.",
+      "status": "Disponível · em melhoria",
+      "order": 1
+    },
+    {
+      "id": "RD002",
+      "title": "Memórias e arquivo",
+      "description": "Documentos, fotografias e testemunhos.",
+      "status": "Em desenvolvimento",
+      "order": 2
+    },
+    {
+      "id": "RD003",
+      "title": "Dossiês territoriais",
+      "description": "Ambiente, mobilidade e ordenamento.",
+      "status": "Em desenvolvimento",
+      "order": 3
+    },
+    {
+      "id": "RD004",
+      "title": "Participação",
+      "description": "Sugestões, correções e contributos.",
+      "status": "Planeado",
+      "order": 4
+    },
+    {
+      "id": "RD005",
+      "title": "Observatório local",
+      "description": "Acompanhamento de decisões públicas.",
+      "status": "Em consideração",
+      "order": 5
+    }
+  ]
+}
