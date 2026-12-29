@@ -263,78 +263,108 @@ async function memorias(root,part){
  const selected=rows.find(r=>r[2]===part)
  if(selected)return leituraAlbum(root,selected)
  root.innerHTML=`<style>
- #inside .memorias{display:grid;gap:26px;margin-top:24px}
- .memorias .mem-hero{background:#25493f;color:#fff9e9;padding:clamp(22px,3vw,44px);display:grid;grid-template-columns:1.2fr 1fr;gap:25px;align-items:center}
- .memorias .mem-hero h1{font:400 clamp(32px,4vw,65px)/1.05 Georgia,serif;color:inherit;margin:8px 0}
- .memorias .mem-hero p{color:inherit;max-width:48ch}
- .memorias .mem-hero img{width:100%;height:100%;max-height:250px;object-fit:cover;margin:0}
- .memorias .mem-sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
- .memorias .mem-section{display:flex;flex-direction:column;gap:10px;padding:22px;border-top:5px solid var(--accent);background:#fffcf3;color:#25493f;text-decoration:none}
- .memorias .mem-section h3{font:400 1.65rem Georgia;margin:0}
- .memorias .mem-section p{font:1rem/1.5 DM,sans-serif;margin:0}
- .memorias .mem-section[aria-current=page]{outline:2px solid #25493f;outline-offset:-2px}
- .memorias .mem-timeline{border-left:2px solid #25493f;padding-left:22px;display:grid;gap:18px}
- .memorias .mem-timeline article{border-bottom:1px solid #bcb7a8;padding-bottom:14px}
- .memorias .mem-timeline h3{font:400 1.5rem Georgia;margin:0}
- .memorias .mem-tabs{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid #bcb7a8;padding-bottom:12px}
- .memorias button{cursor:pointer;background:transparent;color:#25493f;border:1px solid #bcb7a8;padding:10px 15px;font:1rem DM,sans-serif}
- .memorias button[aria-pressed=true]{background:#25493f;color:#fff9e9}
- .memorias .mem-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px}
- .memorias .mem-card{display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #bcb7a8;padding-bottom:16px;text-decoration:none}
- .memorias .mem-card h3{font:400 1.65rem/1.15 Georgia,serif;margin:0;color:#25493f}
- .memorias .mem-cover{height:150px;display:grid;place-items:center;color:#fff9e9;font:italic 2.2rem Georgia;overflow:hidden}
- .memorias .mem-cover img{width:100%;height:100%;object-fit:cover;margin:0}
- .memorias .mem-card p{margin:0;font:1rem/1.5 DM,sans-serif}
- .memorias .mem-card small{color:#83402e}
- .memorias .mem-note{border-left:5px solid #a53617;background:#efe1ca;padding:22px}
- .memorias .mem-note h2{font:400 1.8rem Georgia;margin:0 0 12px}
- @media(max-width:720px){.memorias .mem-hero{grid-template-columns:1fr}}
- 
-#inside .memorias{gap:0}
-.memorias .mem-editorial-nav{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:clamp(16px,2.4vw,36px);border:0;border-bottom:1px solid #a9a392;margin-bottom:22px;padding:0;align-items:center}
-.memorias .mem-editorial-nav a{padding:12px 0;border-bottom:3px solid transparent;text-decoration:none;font:1rem DM,sans-serif;color:#25493f}
-.memorias .mem-editorial-nav a[aria-current=page]{border-bottom-color:#25493f;font-weight:bold}
-.memorias .mem-lead{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center;padding:20px 0 35px}
-.memorias .mem-lead h2{font:400 clamp(30px,3.4vw,52px)/1.13 Georgia,serif;margin:12px 0 20px}
-.memorias .mem-lead figure img{width:100%;display:block;object-fit:cover}
-.memorias .mem-lead p,.memorias .mem-stories p{font:1rem/1.6 DM,sans-serif}
-.memorias .mem-stories,.memorias .mem-eras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
-.memorias .mem-stories article,.memorias .mem-eras article{border-top:1px solid #a9a392;padding:18px 0}
-.memorias .mem-stories h3,.memorias .mem-eras h3{font:400 25px/1.15 Georgia,serif;margin:8px 0}
-.memorias .mem-heading,.memorias .mem-community{border-top:1px solid #a9a392;padding-top:24px;margin-top:35px}
-.memorias .mem-heading{font:400 32px Georgia,serif}
-.memorias .mem-editorial small{font:12px DM,sans-serif;color:#78674d}
-.memorias .mem-editorial a{color:#25493f;text-underline-offset:4px}
-@media(max-width:750px){.memorias .mem-lead{grid-template-columns:1fr}.memorias .mem-stories,.memorias .mem-eras{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:420px){.memorias .mem-stories,.memorias .mem-eras{grid-template-columns:1fr}}
-</style><a href="#">← Início</a><div class="memorias"><section class="mem-hero"><div><h1>Memórias</h1><p>Histórias da vila, dos lugares e de quem os conhece.</p><a href="#arquivo" style="color:inherit;text-decoration:underline">Explorar o arquivo ↗</a></div><figure style="margin:0"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhajkAiuhhpy9EcUj4_q55CLFuv5L3iwvA1uSEUQ2FYi7OjmIlvrNVOe4xzCozgwdJin4kVd_ILzrebXQ8zjQukNZoE8xjqQrcqYlVXGb5MVBAGfISSlsG0sNiLSZKZVHcjcqamK8UDUGo/s320/Aldeia+1.jpg" alt="Imagem da Ribeira da Aldeia, do arquivo de Marco Pereira" referrerpolicy="no-referrer"><figcaption style="font-size:.8rem;margin-top:8px;color:inherit">Ribeira da Aldeia · <a style="color:inherit" href="https://historia-estarreja-murtosa.blogspot.com/2017/05/ribeira-da-aldeia-pardilho.html" target="_blank" rel="noopener noreferrer">Fonte: Marco Pereira ↗</a></figcaption></figure></section><nav class="mem-editorial-nav" aria-label="Temas de memória"></nav><div class="mem-editorial"></div><section class="mem-community"><h2>Que memória guardas?</h2><p>Fotografias, documentos e histórias de família. Canal de contribuição em preparação.</p></section></div>`;
-const nav=root.querySelector('.mem-editorial-nav'),content=root.querySelector('.mem-editorial');
-const topics=[['','Tudo'],['historia','História'],['cronologia','Cronologia'],['album','Álbum'],['pessoas','Pessoas'],['lugares','Lugares'],['tradicoes','Tradições']];
-if(part&&!topics.some(t=>t[0]===part)){
- root.replaceChildren();el(root,'p','Esta memória não está disponível.');el(root,'a','← Memórias').href='#memoria';return
-}
-const active=topics.some(x=>x[0]===part)?part:'';
-for(const [id,label] of topics){const a=el(nav,'a',label);a.href='#memoria'+(id?'/'+id:'');if(id===active)a.setAttribute('aria-current','page');}
-const lead=`<section class="mem-lead"><div><small>História · Em investigação</small><h2>Uma vila entre a terra e a água</h2><p>Das origens à atualidade, uma leitura das transformações do território, dos modos de vida e das pessoas de Pardilhó.</p><a href="#arquivo">Consultar fontes ↗</a></div><figure style="margin:0"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhajkAiuhhpy9EcUj4_q55CLFuv5L3iwvA1uSEUQ2FYi7OjmIlvrNVOe4xzCozgwdJin4kVd_ILzrebXQ8zjQukNZoE8xjqQrcqYlVXGb5MVBAGfISSlsG0sNiLSZKZVHcjcqamK8UDUGo/s320/Aldeia+1.jpg" alt="Imagem da Ribeira da Aldeia, do arquivo de Marco Pereira" referrerpolicy="no-referrer"><figcaption style="font-size:.8rem;margin-top:8px;color:#25493f">Ribeira da Aldeia · <a  href="https://historia-estarreja-murtosa.blogspot.com/2017/05/ribeira-da-aldeia-pardilho.html" target="_blank" rel="noopener noreferrer">Fonte: Marco Pereira ↗</a></figcaption></figure></section>`;
-const stories=[['tradicoes','Tradições','A arte de construir barcos','Ofícios e saberes ligados à Ria.'],['pessoas','Pessoas','Vozes de Pardilhó','Recordações e testemunhos de quem conhece a vila.'],['lugares','Lugares','As ribeiras','Lugares onde a terra encontra a água.'],['album','Álbum','Pardilhó de outros tempos','Fotografias e postais que ajudam a conhecer o passado.']];
-if(!active||active==='historia')content.insertAdjacentHTML('beforeend',lead);
-const cards=[]
-for(const [id,label] of topics.slice(1)){
- if(active&&id!==active)continue
- const articles=rows.filter(r=>r[3]===label)
- for(const r of articles)cards.push([label,r[1],r[12]||r[7]||r[4].slice(0,105)+'…','#memoria/'+r[2],true])
- const placeholder=stories.find(t=>t[0]===id)
- if(!articles.length&&placeholder)cards.push([label,placeholder[2],placeholder[3],active?'#arquivo':'#memoria/'+id,false])
-}
-if(cards.length){
- if(!active)el(content,'h2','Fragmentos de memória','mem-heading')
- const grid=el(content,'div','','mem-stories')
- for(const [label,title,desc,url,live] of cards){
- const card=el(grid,'article','');el(card,'small',label+(live?'':' · Em preparação'));el(card,'h3',title);el(card,'p',desc);el(card,'a',live?'Ler memória →':'Consultar fontes ↗').href=url
+ #inside .mem-home{max-width:1450px;margin:auto;color:#25493f;font:16px/1.4 DM,sans-serif}
+ .mem-home .back{display:inline-block;font-size:14px;margin-bottom:clamp(9px,1.6vh,18px)}
+ .mem-home .banner{display:grid;grid-template-columns:1.22fr 1fr;background:#25493f;color:#fff8e9}
+ .mem-home .banner>div{align-self:center;padding:clamp(19px,3.8vh,44px) clamp(24px,3vw,48px)}
+ #inside .mem-home h1{font:400 clamp(42px,min(4.6vw,7.8vh),72px)/1.06 Georgia,serif;letter-spacing:-.04em;margin:0}
+ #inside .mem-home .banner p{font:clamp(16px,1.3vw,19px)/1.45 DM;margin:10px 0 0;max-width:43ch}
+ .mem-home figure{position:relative;margin:0;min-height:clamp(155px,24svh,265px)}
+ #inside .mem-home figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;margin:0}
+ .mem-home figcaption{position:absolute;bottom:10px;left:12px;background:#fff9ed;color:#25493f;padding:5px 10px;font-size:13px}
+ #inside .mem-home h2{font:400 clamp(25px,2.1vw,33px)/1.12 Georgia,serif;letter-spacing:-.025em;margin:clamp(14px,2.8vh,30px) 0 clamp(10px,1.9vh,18px)}
+ .mem-home .paths{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(9px,1vw,16px)}
+ .mem-home .path{color:#612f28;background:#eed4c4;padding:clamp(13px,1.25vw,21px);display:flex;flex-direction:column;align-items:start;gap:clamp(7px,1.2vh,13px)}
+ .mem-home .path:is(:hover,:focus-visible){box-shadow:inset 0 4px #88422e}
+ .mem-home .path svg{width:24px;height:24px;color:#88422e}
+ .mem-home .path strong{font:400 clamp(20px,1.64vw,26px)/1.1 Georgia,serif;letter-spacing:-.03em}
+ .mem-home .path span{font-size:clamp(14px,1.05vw,16px);color:#553b31}
+ .mem-home .path b{font-size:14px;margin-top:auto;padding-top:4px}
+ .mem-home .archive-link{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;border-block:1px solid #bfb198;margin-top:clamp(14px,2.7vh,26px);padding:12px 0}
+ .mem-home .archive-link a,.mem-home a:hover:not(.path){text-decoration:underline;text-underline-offset:4px}
+ .mem-home .entries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 30px;margin-top:22px}
+ .mem-home .entry{display:block;border-top:1px solid #bfb198;padding:14px 0}
+ .mem-home .entry strong{display:block;font:normal 25px Georgia;margin-bottom:7px}
+ #inside .mem-home .entry img{height:clamp(200px,23vw,370px);margin:0 0 10px;display:block}
+ .mem-home input{width:100%;padding:14px 15px;border:1px solid #ad9c81;background:#fffaf0;font:17px DM;margin-top:18px;color:#25493f}
+ @media(min-width:981px) and (max-height:720px){.mem-home figure{min-height:140px}.mem-home .banner>div{padding-block:16px}.mem-home .path{padding:12px;gap:6px}.mem-home .path svg{width:21px;height:21px}#inside .mem-home h2{margin:14px 0 10px}.mem-home .archive-link{margin-top:12px;padding:8px 0}}
+ @media(max-width:980px){.mem-home .paths{grid-template-columns:repeat(3,minmax(0,1fr))}}
+ @media(max-width:700px){.mem-home .banner,.mem-home .entries{grid-template-columns:1fr}.mem-home .paths{grid-template-columns:repeat(2,minmax(0,1fr))}.mem-home figure{min-height:155px}.mem-home .path:last-child{grid-column:span 2}}
+ </style><section class="mem-home"></section>`
+ const page=root.querySelector('.mem-home')
+ const pilot=rows.find(r=>r[8]==='CON-000035')
+ const places=[...new Set(rows.map(r=>r[9]).filter(Boolean))]
+ const interviews=records.filter(r=>r.type==='Entrevista')
+ const photos=records.filter(r=>r.preview&&rows.some(a=>a[8]===r.id)).map(r=>[r.url,r.preview,r.id==='CON-000035'?'Postal dos anos 60 · Marco Pereira':r.title])
+ if(pilot)photos.push(['https://www.cde-natacao.pt/l/cde-natacao-marcou-presenca-na-inauguracao-da-ribeira-d-aldeia/','https://7af0a75518.clvaw-cdnwnd.com/f0200fdc95989d20d3034ac55ace0f9d/200000400-b04bbb04be/2022_06_27_Ribeira%20D-Aldeia.JPG?ph=7af0a75518','Junho de 2022 · Clube Desportivo de Estarreja'])
+ const events=memEvents(rows)
+ const icons=['M3 4H21V20H3Z M3 16L9 10L15 16L18 13L21 16 M15 8h2','M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20','M12 2A10 10 0 1 1 11.99 2 M12 6V12L17 15','M12 3A4 4 0 1 1 11.99 3 M4 21Q4 14 12 14T20 21','M2 4H22V9H2Z M4 9V21H20V9 M10 13H14','M2 6L9 3L15 6L22 3V18L15 21L9 18L2 21Z M9 3V18 M15 6V21']
+ const one=rows.length===1&&pilot
+ const count=(n,s,p)=>n+' '+(n===1?s:p)
+ const paths=[
+ ['historia',1,'Ler histórias',one?'O trabalho e a festa na Ribeira da Aldeia.':'Narrativas sobre a vida na vila.',count(rows.length,'história','histórias')],
+ ['lugares',5,'Explorar lugares',one?'Localiza a ribeira e conhece a sua margem.':'Descobre os lugares de Pardilhó no mapa.',count(places.length,'lugar','lugares')],
+ ['cronologia',2,'Percorrer o tempo',one?'Três momentos entre os anos 60 e 2016.':'Escolhe uma data e descobre o que aconteceu.',count(events.length,'momento','momentos')],
+ ['album',0,'Ver fotografias',one?'Compara a ribeira em duas épocas.':'Imagens de Pardilhó ao longo do tempo.',count(photos.length,'fotografia','fotografias')],
+ ['pessoas',3,'Ouvir pessoas','Recordações de quem conhece a vila.',count(interviews.length,'entrevista','entrevistas')]]
+ const back=el(page,'a',part?'← Voltar a Memórias':'← Início','back')
+ back.href=part?'#memoria':'#'
+ if(!part){
+  const hero=el(page,'div','','banner'),intro=el(hero,'div','')
+  el(intro,'h1','Memórias');el(intro,'p','Histórias da vila, dos lugares e de quem os conhece.')
+  const fig=el(hero,'figure',''),img=el(fig,'img','')
+  img.alt='Ribeira da Aldeia';img.referrerPolicy='no-referrer'
+  img.onerror=()=>{fig.remove();hero.style.gridTemplateColumns='1fr'}
+  img.src=records.find(r=>r.id==='CON-000035').preview
+  el(fig,'figcaption','Ribeira da Aldeia · anos 60')
+  el(page,'h2','O que queres fazer?')
+  const grid=el(page,'div','','paths')
+  for(const [id,i,title,desc,num] of paths){
+   const a=el(grid,'a','','path');a.href='#memoria/'+id
+   a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[i]+'"/></svg>'
+   el(a,'strong',title);el(a,'span',desc);el(a,'b',num+' →')
+  }
+  const foot=el(page,'div','Procuras um documento, um vídeo ou a fonte de uma história?','archive-link')
+  el(foot,'a','Consultar o Arquivo ↗').href='#arquivo'
+  return
  }
-}
-if(!active||active==='cronologia')memTimeline(content,rows,active)
-if(active&&active!=='historia'&&active!=='cronologia'){const predicates={pessoas:r=>r.type==='Entrevista',lugares:r=>r.tags.some(t=>['Território','Arquitetura','Ambiente'].includes(t))||r.id==='CON-000035',tradicoes:r=>r.tags.some(t=>['Tradições','Construção naval','Artesanato','Trabalho'].includes(t)),album:r=>r.tags.includes('Fotografia')||r.type==='Arquivo'||r.id==='CON-000035'};el(content,'h2','Fontes disponíveis','mem-heading');const grid=el(content,'div','','mem-grid');for(const r of records.filter(predicates[active])){const a=el(grid,'a','','mem-card');a.href=docUrl(r);if(r.preview){const img=new Image();img.src=r.preview;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';a.append(img);}el(a,'small',r.type+' · '+r.author);el(a,'h3',r.title);el(a,'p',r.summary);}}
+ const title=paths.find(p=>p[0]===part)?.[2]||(part==='tradicoes'?'Tradições':'')
+ if(!title){el(page,'p','Esta memória não está disponível.');return}
+ document.title=title+' · Memórias de Pardilhó'
+ el(page,'h1',title)
+ if(part==='cronologia'){if(events.length)memTimeline(page,rows,part);else el(page,'p','Ainda não há datas publicadas.');return}
+ const search=part==='pessoas'?el(page,'input',''):null
+ const list=el(page,'div','','entries')
+ function entry(url,name,desc){
+  const a=el(list,'a','','entry');a.href=url
+  el(a,'strong',name+' →');el(a,'span',desc);return a
+ }
+ if(search){
+  search.placeholder='Pesquisar por nome ou assunto';search.setAttribute('aria-label',search.placeholder)
+  search.oninput=()=>{
+   list.replaceChildren()
+   for(const r of interviews.filter(r=>matchesText(fields(r),search.value)))entry(docUrl(r),r.title.split(' · ').pop(),r.summary)
+   if(!list.childElementCount)el(list,'p','Sem entrevistas para esta pesquisa.')
+  }
+  search.oninput();return
+ }
+ if(part==='lugares')for(const name of places){
+  const box=el(list,'div','')
+  const r=rows.find(r=>r[9]===name)
+  entryForPlace(box,name,r)
+ }
+ function entryForPlace(box,name,r){
+  const a=el(box,'a','','entry');a.href=placeUrl(name)
+  el(a,'strong',name+' →');el(a,'span',r[7]||r[12]||'Explorar o lugar')
+  el(box,'a','Localizar no mapa ↗').href='#mapa/'+encodeURIComponent(name)
+ }
+ if(part==='album')for(const [url,src,caption] of photos){
+  const a=el(list,'a','','entry');a.href=url;a.target='_blank';a.rel='noopener noreferrer'
+  const img=el(a,'img','');img.alt=caption;img.referrerPolicy='no-referrer';img.src=src
+  el(a,'span',caption+' ↗')
+ }
+ if(part==='historia'||part==='tradicoes')for(const r of rows.filter(r=>part==='historia'||r[3]==='Tradições'))entry('#memoria/'+r[2],r[1],r[12]||r[7]||r[4].slice(0,105)+'…')
+ if(!list.childElementCount)el(list,'p','Ainda não há conteúdos publicados nesta secção.')
 }
 
 function leituraAlbum(root,row){
