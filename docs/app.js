@@ -48,6 +48,15 @@ function archive(root,key){
  el(root,'p',item.summary)
  const src=el(root,'a','Consultar original ↗','sourceLink')
  src.href=item.url;src.target='_blank';src.rel='noopener noreferrer'
+ const cross=el(root,'div','')
+ memoryFeed().then(rows=>{
+  if(!cross.isConnected)return
+  for(const r of rows.filter(r=>r[8]===key||(r[11]||'').split(',').some(id=>id.trim()===key))){
+   const line=el(cross,'div','');line.style.cssText='margin:14px 0;padding:12px 0;border-top:1px solid #bdb29d;color:#25493f'
+   el(line,'a','Memórias · '+r[1]+' →').href='#memoria/'+r[2]
+   if(r[9]){line.append(document.createElement('br'));el(line,'a','Explorar '+r[9]+' →').href=placeUrl(r[9])}
+  }
+ }).catch(()=>{})
  const topics=el(root,'div','','topics')
  item.tags.forEach(t=>el(topics,'button',t).onclick=()=>{filters=['','',t];location.hash='arquivo'})
  const related=records.filter(r=>r!==item).map(r=>[r,r.tags.filter(t=>item.tags.includes(t)).length+Number(r.author===item.author)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,4)
@@ -157,9 +166,9 @@ function route(){
  if(id==='arquivo'){archive(inside,part);inside.focus()}
  else if(id==='rede'){rede(inside);inside.focus()}
  else if(id==='memoria'){memorias(inside,part);inside.focus()}
- else if(id==="mapa"){inside.innerHTML='<h1>Explorar Pardilhó</h1>';const fieldReady=window.openAtlas?.(inside)
+ else if(id==="mapa"){inside.innerHTML='<h1>Explorar Pardilhó</h1>';let feed;const fieldReady=window.openAtlas?.(inside,()=>feed??=memoryFeed().catch(e=>{feed=null;throw e}))
  const field=inside.querySelector('input')
- if(part&&field)fieldReady?.then(()=>{if(field.isConnected&&field.oninput&&!field.value){try{field.value=decodeURIComponent(part);field.oninput()}catch{}}})
+ if(part&&field)fieldReady?.then(()=>{if(field.isConnected&&field.oninput&&!field.value){try{field.value=decodeURIComponent(part);field.oninput();field.openExact?.()}catch{}}})
  inside.focus()}
  else if(active){
  const [title,category,img,...text]=pages[id]
@@ -239,14 +248,18 @@ async function memorias(root,part){
  const pending=el(root,'p','A carregar memórias…')
  let rows=[]
  try{
-  const response=await fetch('./memorias.json',{cache:'no-store'})
-  if(!response.ok)throw Error()
-  rows=(await response.json()).filter(r=>Array.isArray(r)&&r[5]==='Publicado'&&/^[a-z0-9-]+$/.test(r[2]))
+  rows=await memoryFeed()
  }catch{
   if(root.contains(pending)){pending.textContent='Não foi possível carregar as memórias.';el(root,'button','Tentar novamente').onclick=()=>{root.replaceChildren();memorias(root,part)}}
   return
  }
  if(!root.contains(pending))return
+ if(part==='local'){
+  let name=''
+  try{name=decodeURIComponent(location.hash.split('/')[2]||'')}catch{}
+  const matches=rows.filter(r=>r[9]&&r[9].trim()===name.trim())
+  if(matches.length)return placePage(root,matches)
+ }
  const selected=rows.find(r=>r[2]===part)
  if(selected)return leituraAlbum(root,selected)
  root.innerHTML=`<style>
@@ -363,6 +376,17 @@ function leituraAlbum(root,row){
  const spread=el(page,'div','','spread'),prose=el(spread,'div','','prose')
  prose.style.whiteSpace='pre-line'
  for(const p of body.split(/\n\s*\n/))el(prose,'p',p)
+ const parts=location.hash.split('/')
+ if(parts[2]==='pessoa'&&parts[3]){
+  let person=''
+  try{person=decodeURIComponent(parts[3])}catch{}
+  for(const p of prose.children){
+   const i=p.textContent.indexOf(person)
+   if(!person||i<0)continue
+   const t=p.textContent;p.textContent=t.slice(0,i);el(p,'mark',person);p.append(t.slice(i+person.length))
+   requestAnimationFrame(()=>{if(p.isConnected)p.scrollIntoView({block:'center'})});break
+  }
+ }
  const wide=()=>{spread.style.display='block';spread.style.maxWidth='68ch'}
  if(source?.preview){
   const fig=el(spread,'figure',''),link=el(fig,'a','');link.href=source.url
@@ -385,6 +409,7 @@ function leituraAlbum(root,row){
  if(source)el(details,'a','Ficha no arquivo → ').href=docUrl(source)
  if(external)el(details,'a','Consultar fonte ↗').href=url
  }
+ if(place)el(end,'a','Memórias deste lugar →').href=placeUrl(place)
  if(place)el(end,'a','Ver '+place+' no mapa ↗').href='#mapa/'+encodeURIComponent(place)
  }
  const related=(links||'').split(',').map(s=>records.find(r=>r.id===s.trim())).filter(Boolean)
@@ -484,6 +509,7 @@ function memTimeline(parent,rows,active){
    if(context)el(panel,'p',context)
    const links=el(panel,'div','','mt-links')
    const read=el(links,'a','Ler memória →');read.href='#memoria/'+row[2];read.title=row[1]
+   if(row[9]&&active!=='local')el(links,'a','Explorar o lugar →').href=placeUrl(row[9])
    if(row[9])el(links,'a','Ver no mapa ↗').href='#mapa/'+encodeURIComponent(row[9])
    const source=records.find(r=>r.id===row[8])
    if(source)el(links,'a','Ver no arquivo ↗').href=docUrl(source)
@@ -493,4 +519,60 @@ function memTimeline(parent,rows,active){
   prev.onclick=()=>select(current-1);next.onclick=()=>select(current+1);select(0)
  }
  draw()
+}
+
+function placeUrl(name){return '#memoria/local/'+encodeURIComponent(name)}
+async function memoryFeed(){
+  const response=await fetch('./memorias.json',{cache:'no-store'})
+  if(!response.ok)throw Error()
+  return (await response.json()).filter(r=>Array.isArray(r)&&r[5]==='Publicado'&&/^[a-z0-9-]+$/.test(r[2]))
+}
+function placePage(root,rows){
+ root.replaceChildren()
+ const name=rows[0][9]
+ document.title=name+' · Memórias de Pardilhó'
+ const page=el(root,'article','','memorias place-read')
+ el(page,'style',`
+ #inside .place-read{display:block;color:#25493f}
+ .place-read a{text-decoration:underline;text-underline-offset:4px}
+ .place-read .pbar,.place-read .photos{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+ .place-read .pbar{border-bottom:1px solid #bdb29d;padding-bottom:12px;font-size:15px}
+ #inside .place-read h1{font:400 clamp(38px,5vw,68px)/1.07 Georgia;letter-spacing:-.04em;margin:22px 0 12px}
+ #inside .place-read h2{font:400 29px Georgia;margin:22px 0 12px}
+ #inside .place-read p{font:19px/1.5 Georgia;color:#292b23;margin:8px 0 18px}
+ .place-read .photos a{flex:1 1 240px;min-width:0;background:#fffbef;padding:10px;font-size:14px;box-shadow:0 3px 9px #50391a18;text-decoration:none}
+ #inside .place-read .photos img{display:block;height:clamp(150px,21vw,265px);object-fit:cover;margin:0 0 8px}
+ .place-read .entry{display:block;border-top:1px solid #bdb29d;padding:13px 0}
+ .place-read .entry:hover,.place-read .photos a:hover{color:#945027}
+ `)
+ const bar=el(page,'div','','pbar')
+ el(bar,'a','← Memórias / Lugares').href='#memoria/lugares'
+ el(bar,'a','Ver no mapa ↗').href='#mapa/'+encodeURIComponent(name)
+ el(page,'h1',name)
+ const pilot=rows.find(r=>r[8]==='CON-000035'&&name==='Ribeira da Aldeia')
+ const intro=rows[0][7]||rows[0][12]
+ if(intro)el(page,'p',intro)
+ const photos=el(page,'div','','photos')
+ function imageLink(url,src,caption){
+  const a=el(photos,'a','');a.href=url;a.target='_blank';a.rel='noopener noreferrer'
+  const img=el(a,'img','');img.alt=caption;img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();img.src=src
+  el(a,'span',caption+' ↗')
+ }
+ const sources=records.filter(rec=>rows.some(r=>r[8]===rec.id))
+ for(const rec of sources)if(rec.preview)imageLink(rec.url,rec.preview,rec.id==='CON-000035'?'Álbum histórico · Marco Pereira':rec.title)
+ if(pilot)imageLink('https://www.cde-natacao.pt/l/cde-natacao-marcou-presenca-na-inauguracao-da-ribeira-d-aldeia/','https://7af0a75518.clvaw-cdnwnd.com/f0200fdc95989d20d3034ac55ace0f9d/200000400-b04bbb04be/2022_06_27_Ribeira%20D-Aldeia.JPG?ph=7af0a75518','Junho de 2022 · Clube Desportivo de Estarreja')
+ el(page,'h2','Memórias deste lugar')
+ for(const r of rows)el(page,'a',r[1]+' →','entry').href='#memoria/'+r[2]
+ memTimeline(page,rows,'local')
+ if(pilot){
+ const people=['Manuel Dias Bastos','José Duarte da Silva','Diniz Tavares de Matos'].filter(n=>pilot[4].includes(n))
+ if(people.length){
+ el(page,'h2','Pessoas mencionadas')
+ for(const n of people)el(page,'a',n+' →','entry').href='#memoria/'+pilot[2]+'/pessoa/'+encodeURIComponent(n)
+ }}
+ const related=records.filter(rec=>!sources.includes(rec)&&rows.some(r=>(r[11]||'').split(',').map(s=>s.trim()).includes(rec.id)))
+ for(const [label,list] of [['Fontes sobre o lugar',sources],['Também no arquivo de Pardilhó',related]]){
+  if(list.length)el(page,'h2',label)
+  for(const rec of list)el(page,'a',rec.type+' · '+rec.title+' →','entry').href=docUrl(rec)
+ }
 }
