@@ -288,12 +288,14 @@ def run():
         geocoded = fill_missing(places, boundary)
     # Preserve editorial categories; model disagreements remain review proposals.
     results = evaluate(places, queue, answers, boundary)
+    research_records = []
     if os.getenv("RESEARCH_VALIDATION") == "true":
         from scripts.research_places import fetch_sources, investigate
         pages = fetch_sources()
         for place, result in zip(places, results):
             if result["Decisão proposta"] == RESEARCH:
                 research = investigate(place, pages)
+                research_records.append({"id": place["ID"], **research})
                 note = "Pesquisa " + research["date"] + ": " + str(len(research["consulted"])) + " fontes consultadas."
                 if research["leads"]:
                     note += " Menções por confirmar: " + " | ".join(research["leads"])
@@ -314,6 +316,8 @@ def run():
     out=agent.ROOT/"agent-output"
     out.mkdir(exist_ok=True)
     (out/"validation-summary.json").write_text(json.dumps(stats,ensure_ascii=False,indent=2))
+    if os.getenv("GITHUB_ACTIONS") != "true":
+        (out/"research-evidence.json").write_text(json.dumps(research_records, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(stats,ensure_ascii=False))
     if os.getenv("GITHUB_ACTIONS") != "true":
         write_private(results,out/"validation.csv")
