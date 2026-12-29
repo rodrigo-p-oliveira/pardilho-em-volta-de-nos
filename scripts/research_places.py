@@ -8,7 +8,10 @@ from urllib.parse import urlsplit
 import requests
 
 SOURCES = ("https://cm-estarreja.pt/onde_comer",
-           "https://www.carnavalestarreja.pt/onde_comer")
+           "https://www.carnavalestarreja.pt/onde_comer",
+           "https://www.cm-estarreja.pt/index.php/pardilho",
+           "https://www.aldeiasdeportugal.pt/aldeia/pardilho/",
+           "https://saavedraguedes.weebly.com/histoacuteria.html")
 
 class VisibleText(HTMLParser):
     def __init__(self):
