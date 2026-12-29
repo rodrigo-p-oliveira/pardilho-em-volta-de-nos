@@ -11,7 +11,7 @@ let cache
 window.openAtlas=async root=>{
  let dead=false,map
  window.closeAtlas=()=>{dead=true;map?.remove()}
- root.innerHTML=`<aside><h1>Explorar Pardilhó</h1>
+ root.innerHTML=`<aside><h1>Mapa</h1>
  <input type="search" placeholder="Procurar ruas e locais" aria-label="Procurar ruas e locais">
  <select aria-label="Filtrar por categoria"><option value="">Todas as categorias</option>${Object.keys(colors).map(c=>'<option>'+c+'</option>').join('')}<option>Ruas</option></select>
  <div class="summary" aria-live="polite">A carregar…</div><div class="results"></div></aside>
