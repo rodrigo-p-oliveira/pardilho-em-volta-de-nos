@@ -7,4 +7,4 @@
 6. Executar validate para obter propostas de decisão. A revisão humana mantém-se antes de alterar o Sheets. Consultar VALIDATION.md.
 7. Sincronização existente publica apenas registos elegíveis.
 8. Produzir relatório com fontes consultadas, contagens, conflitos, lacunas e custos.
-Cadência pretendida: mensal; não configurada. Execução inicial manual. Não tratar falhas de fonte como remoções. Limitar chamadas e custo por execução; interromper em erro de autorização. Não guardar segredos no repositório.
+Cadência mensal: dia 1 às 05:30 UTC, em modo de simulação sem escrita no Sheets nem publicação. A execução manual validate pode escrever pareceres na folha de validação. A publicação autónoma permanece bloqueada até existirem adaptadores de evidência independente e testes integrais aprovados. Não tratar falhas de fonte como remoções. Limitar chamadas e custo por execução; interromper em erro de autorização. Não guardar segredos no repositório.
