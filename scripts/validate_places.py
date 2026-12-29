@@ -306,8 +306,9 @@ def run():
              "conflicts":sum(bool(r["Divergências"]) for r in results),
              "published":0, "sheet_writes":0, "geocoded":geocoded, "discovered_new":added}
     if not failed and answers and os.getenv("WRITE_VALIDATION") == "true":
-        from scripts.write_validation import write_results
+        from scripts.write_validation import write_results, write_evidence
         stats["sheet_writes"] = write_results(results, stats["date"])
+        stats["evidence_writes"] = write_evidence(research_records)
     if not failed and autonomous:
         from scripts.autonomous_places import persist
         stats["new_records"], stats["updated_cells"] = persist(places, results, original)
