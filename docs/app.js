@@ -56,7 +56,9 @@ function openPanel(search){
 $('#menu').onclick=()=>openPanel(false);$('#search').onclick=()=>openPanel(true)
 modal.onclick=e=>{if(e.target.closest('a,button')||e.target===modal)modal.close()}
 function route(){
- window.closeAtlas?.()
+ const closeAtlas=window.closeAtlas
+ window.closeAtlas=null
+ closeAtlas?.()
  const id=location.hash.slice(1),inside=$('#inside'),home=$('#home')
  const active=keys.includes(id)
  home.hidden=active;inside.hidden=!active;inside.innerHTML=''
@@ -81,7 +83,7 @@ carousel('.docs',group('Dossiês'),12500)
 
 async function rede(root){
  root.innerHTML=`<style>
- #inside.rede{max-width:1160px;margin:32px auto;padding:0 4vw}
+ .rede .cards,.rede .bar,.rede .catalog{max-width:1160px}
  .rede .bar{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
  .rede .bar>*{font:1rem DM, sans-serif;color:#25493f;background:#fffcf3;padding:10px 14px;border:1px solid #bcb7a8;border-radius:5px;max-width:100%}
  .rede .bar input{flex:1 1 250px;min-width:0}
@@ -108,6 +110,7 @@ async function rede(root){
  let data
  try{const res=await fetch('./rede.json?v=3',{cache:'no-cache'});if(!res.ok)throw Error();data=await res.json()}catch{status.textContent='Não foi possível carregar a coleção. Recarrega a página.';return}
  const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+ if(!root.contains(out))return
  const themes=x=>x[5].split(',').map(s=>s.trim())
  for(const [el,values] of [[f,data.map(x=>x[4])],[t,data.flatMap(themes)]])for(const v of [...new Set(values)].sort((a,b)=>a.localeCompare(b,'pt')))el.add(new Option(v,v))
  let mode=0,last
