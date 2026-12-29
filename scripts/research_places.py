@@ -52,6 +52,13 @@ def fetch_sources():
             continue
     return pages
 
+def publisher(url):
+    host = (urlsplit(url).hostname or "").lower().removeprefix("www.")
+    # Municipal and municipal event pages are not independent publishers.
+    if host in {"cm-estarreja.pt", "carnavalestarreja.pt"}:
+        return "municipio-estarreja"
+    return host
+
 def investigate(place, pages):
     name = normal(place.get("Nome",""))
     source = str(place.get("Fonte URL","")).rstrip("/")
@@ -59,10 +66,10 @@ def investigate(place, pages):
     leads = []
     if len(name) >= 8 and len(name.split()) >= 2:
         for url, body in pages.items():
-            if urlsplit(url).hostname == urlsplit(source).hostname:
+            if publisher(url) == publisher(source):
                 continue
             if " "+name+" " in " "+body+" ":
                 leads.append(url)
     return {"consulted": sorted(pages), "leads": leads, "date": date.today().isoformat(),
-            "evidence": [{"url": url, "kind": "name_mention", "sha256": hashlib.sha256(pages[url].encode()).hexdigest()} for url in leads],
+            "evidence": [{"url": url, "kind": "name_mention", "publisher": publisher(url), "verified_on": date.today().isoformat(), "sha256": hashlib.sha256(pages[url].encode()).hexdigest()} for url in leads],
             "identity_verified": False, "activity_verified": False, "coordinates_verified": False}
