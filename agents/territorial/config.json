@@ -1,11 +1,11 @@
 {
-  "version": 4,
+  "version": 5,
   "territory": "Pardilhó, Estarreja, Portugal",
   "language": "pt-PT",
   "provider": "google-gemini",
   "model": "gemini-3.5-flash-lite",
-  "execution": "manual",
-  "monthly_schedule_enabled": false,
+  "execution": "monthly_dry_run",
+  "monthly_schedule_enabled": true,
   "automatic_approval": false,
   "automatic_publication": false,
   "proposed_budget_eur_per_run": 0,
@@ -23,5 +23,6 @@
   ],
   "partial_artifacts_enabled": true,
   "validation_mode": "report_only",
-  "validation_monthly": false
+  "validation_monthly": true,
+  "monthly_discovery_enabled": true
 }
