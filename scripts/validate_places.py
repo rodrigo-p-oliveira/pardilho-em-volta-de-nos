@@ -229,7 +229,7 @@ def run():
     cache = json.loads((agent.ROOT/"agents/territorial/map-tags.json").read_text())
     online = True
     try:
-        relation, discovered = agent.atlas_candidates() if os.getenv("PUBLISH_APPROVED")=="true" else agent.candidates()
+        relation, discovered = agent.atlas_candidates() if os.getenv("PUBLISH_APPROVED")=="true" or os.getenv("DISCOVER_CANDIDATES")=="true" else agent.candidates()
     except RuntimeError:
         online = False
         discovered = []
@@ -247,7 +247,7 @@ def run():
     original = {p["ID"]:dict(p) for p in places}
     autonomous = os.getenv("PUBLISH_APPROVED") == "true"
     added = 0
-    if autonomous:
+    if autonomous or os.getenv("DISCOVER_CANDIDATES") == "true":
         from scripts.autonomous_places import add_candidates
         added = add_candidates(places, discovered, boundary)
     live = {x["source_url"]:x for x in discovered}
@@ -286,11 +286,7 @@ def run():
     if boundary is not None and os.getenv("RESEARCH_VALIDATION") == "true":
         from scripts.geocode_places import fill_missing
         geocoded = fill_missing(places, boundary)
-    if autonomous:
-        for p in places:
-            opinion = answers.get(p["ID"], {})
-            if opinion.get("risk") == "clear" and opinion.get("category") in CATEGORIES and p["Validação"] != "Rejeitado":
-                p["Categoria"] = CATEGORIES[opinion["category"]]
+    # Preserve editorial categories; model disagreements remain review proposals.
     results = evaluate(places, queue, answers, boundary)
     if os.getenv("RESEARCH_VALIDATION") == "true":
         from scripts.research_places import fetch_sources, investigate
