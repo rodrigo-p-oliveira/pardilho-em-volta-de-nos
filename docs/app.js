@@ -256,7 +256,7 @@ function memorias(root){
  .memorias .mem-note h2{font:400 1.8rem Georgia;margin:0 0 12px}
  @media(max-width:720px){.memorias .mem-hero{grid-template-columns:1fr}}
  </style><a href="#">← Início</a><h1>Memórias</h1><p>Histórias da vila, dos lugares e de quem os conhece.</p><div class="memorias">
- <section class="mem-hero"><div><small>MEMÓRIA COLETIVA</small><h2>O que fica de nós.</h2><p>Recordar os lugares, os ofícios e as pessoas que fizeram Pardilhó.</p><a href="#arquivo" style="color:inherit;text-decoration:underline">Explorar o arquivo ↗</a></div><img src="./ria.webp" alt="Imagem ilustrativa da ria"></section>
+ <section class="mem-hero"><div><h2>O que fica de nós.</h2><p>Recordar os lugares, os ofícios e as pessoas que fizeram Pardilhó.</p><a href="#arquivo" style="color:inherit;text-decoration:underline">Explorar o arquivo ↗</a></div><img src="./ria.webp" alt="Imagem ilustrativa da ria"></section>
  <div class="mem-tabs" aria-label="Temas de memória"></div><div role="status"></div><div class="mem-grid"></div>
  <section class="mem-note"><h2>Uma história em construção</h2><p>A cronologia histórica está em investigação. Os testemunhos e documentos disponíveis podem ser consultados nas respetivas fontes.</p><a href="#mapa">Explorar os lugares no mapa ↗</a></section>
  <section class="mem-note"><h2>Partilha a tua memória</h2><p>Fotografias, histórias de família e recordações dos lugares ajudam a preservar a memória coletiva. O canal de envio será disponibilizado numa próxima etapa.</p></section></div>`;
