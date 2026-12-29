@@ -274,11 +274,11 @@ async function memorias(root,part){
  .mem-home figcaption{position:absolute;bottom:10px;left:12px;background:#fff9ed;color:#25493f;padding:5px 10px;font-size:13px}
  #inside .mem-home h2{font:400 clamp(25px,2.1vw,33px)/1.12 Georgia,serif;letter-spacing:-.025em;margin:clamp(14px,2.8vh,30px) 0 clamp(10px,1.9vh,18px)}
  .mem-home .paths{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(9px,1vw,16px)}
- .mem-home .path{color:#612f28;background:#eed4c4;padding:clamp(13px,1.25vw,21px);display:flex;flex-direction:column;align-items:start;gap:clamp(7px,1.2vh,13px)}
- .mem-home .path:is(:hover,:focus-visible){box-shadow:inset 0 4px #88422e}
- .mem-home .path svg{width:24px;height:24px;color:#88422e}
+ .mem-home .path{color:#25493f;background:#dce8dc;padding:clamp(13px,1.25vw,21px);display:flex;flex-direction:column;align-items:start;gap:clamp(7px,1.2vh,13px)}
+ .mem-home .path:is(:hover,:focus-visible){box-shadow:inset 0 4px #406b5a}
+ .mem-home .path svg{width:24px;height:24px;color:#406b5a}
  .mem-home .path strong{font:400 clamp(20px,1.64vw,26px)/1.1 Georgia,serif;letter-spacing:-.03em}
- .mem-home .path span{font-size:clamp(14px,1.05vw,16px);color:#553b31}
+ .mem-home .path span{font-size:clamp(14px,1.05vw,16px);color:#344e44}
  .mem-home .path b{font-size:14px;margin-top:auto;padding-top:4px}
  .mem-home .archive-link{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;border-block:1px solid #bfb198;margin-top:clamp(14px,2.7vh,26px);padding:12px 0}
  .mem-home .archive-link a,.mem-home a:hover:not(.path){text-decoration:underline;text-underline-offset:4px}
@@ -290,6 +290,10 @@ async function memorias(root,part){
  @media(min-width:981px) and (max-height:720px){.mem-home figure{min-height:140px}.mem-home .banner>div{padding-block:16px}.mem-home .path{padding:12px;gap:6px}.mem-home .path svg{width:21px;height:21px}#inside .mem-home h2{margin:14px 0 10px}.mem-home .archive-link{margin-top:12px;padding:8px 0}}
  @media(max-width:980px){.mem-home .paths{grid-template-columns:repeat(3,minmax(0,1fr))}}
  @media(max-width:700px){.mem-home .banner,.mem-home .entries{grid-template-columns:1fr}.mem-home .paths{grid-template-columns:repeat(2,minmax(0,1fr))}.mem-home figure{min-height:155px}.mem-home .path:last-child{grid-column:span 2}}
+ @media(min-width:981px){
+ .mem-home .screen{display:grid;grid-template-rows:auto minmax(min-content,1fr) auto auto;height:calc(100svh - var(--offset,165px) - 14px);min-height:min-content}
+ .mem-home .screen .back{justify-self:start}
+ }
  </style><section class="mem-home"></section>`
  const page=root.querySelector('.mem-home')
  const pilot=rows.find(r=>r[8]==='CON-000035')
@@ -324,6 +328,14 @@ async function memorias(root,part){
    a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+icons[i]+'"/></svg>'
    el(a,'strong',title);el(a,'span',desc);el(a,'b',num+' →')
   }
+  const screen=el(page,'div','','screen')
+  screen.append(back,hero,page.querySelector('h2'),grid)
+  const fit=()=>screen.style.setProperty('--offset',(screen.getBoundingClientRect().top+window.scrollY)+'px')
+  fit()
+  const observer=new ResizeObserver(fit)
+  observer.observe(document.querySelector('header'))
+  observer.observe(screen)
+  window.addEventListener('hashchange',()=>observer.disconnect(),{once:true})
   const foot=el(page,'div','Procuras um documento, um vídeo ou a fonte de uma história?','archive-link')
   el(foot,'a','Consultar o Arquivo ↗').href='#arquivo'
   return
