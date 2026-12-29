@@ -239,7 +239,7 @@ function memorias(root){
  root.innerHTML=`<style>
  #inside .memorias{display:grid;gap:26px;margin-top:24px}
  .memorias .mem-hero{background:#25493f;color:#fff9e9;padding:clamp(24px,4vw,65px);display:grid;grid-template-columns:1.2fr 1fr;gap:25px;align-items:center}
- .memorias .mem-hero h2{font:400 clamp(32px,4vw,65px)/1.05 Georgia,serif;color:inherit;margin:12px 0}
+ .memorias .mem-hero h1{font:400 clamp(32px,4vw,65px)/1.05 Georgia,serif;color:inherit;margin:12px 0}
  .memorias .mem-hero p{color:inherit;max-width:48ch}
  .memorias .mem-hero img{width:100%;height:100%;max-height:300px;object-fit:cover;margin:0}
  .memorias .mem-tabs{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid #bcb7a8;padding-bottom:12px}
@@ -255,8 +255,8 @@ function memorias(root){
  .memorias .mem-note{border-left:5px solid #a53617;background:#efe1ca;padding:22px}
  .memorias .mem-note h2{font:400 1.8rem Georgia;margin:0 0 12px}
  @media(max-width:720px){.memorias .mem-hero{grid-template-columns:1fr}}
- </style><a href="#">← Início</a><h1>Memórias</h1><p>Histórias da vila, dos lugares e de quem os conhece.</p><div class="memorias">
- <section class="mem-hero"><div><h2>O que fica de nós.</h2><p>Recordar os lugares, os ofícios e as pessoas que fizeram Pardilhó.</p><a href="#arquivo" style="color:inherit;text-decoration:underline">Explorar o arquivo ↗</a></div><img src="./ria.webp" alt="Imagem ilustrativa da ria"></section>
+ </style><a href="#">← Início</a><div class="memorias">
+ <section class="mem-hero"><div><h1>Memórias</h1><p>Histórias da vila, dos lugares e de quem os conhece.</p><a href="#arquivo" style="color:inherit;text-decoration:underline">Explorar o arquivo ↗</a></div><figure style="margin:0"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhajkAiuhhpy9EcUj4_q55CLFuv5L3iwvA1uSEUQ2FYi7OjmIlvrNVOe4xzCozgwdJin4kVd_ILzrebXQ8zjQukNZoE8xjqQrcqYlVXGb5MVBAGfISSlsG0sNiLSZKZVHcjcqamK8UDUGo/s320/Aldeia+1.jpg" alt="Imagem da Ribeira da Aldeia, do arquivo de Marco Pereira" referrerpolicy="no-referrer"><figcaption style="font-size:.8rem;margin-top:8px;color:inherit">Ribeira da Aldeia · <a style="color:inherit" href="https://historia-estarreja-murtosa.blogspot.com/2017/05/ribeira-da-aldeia-pardilho.html" target="_blank" rel="noopener noreferrer">Fonte: Marco Pereira ↗</a></figcaption></figure></section>
  <div class="mem-tabs" aria-label="Temas de memória"></div><div role="status"></div><div class="mem-grid"></div>
  <section class="mem-note"><h2>Uma história em construção</h2><p>A cronologia histórica está em investigação. Os testemunhos e documentos disponíveis podem ser consultados nas respetivas fontes.</p><a href="#mapa">Explorar os lugares no mapa ↗</a></section>
  <section class="mem-note"><h2>Partilha a tua memória</h2><p>Fotografias, histórias de família e recordações dos lugares ajudam a preservar a memória coletiva. O canal de envio será disponibilizado numa próxima etapa.</p></section></div>`;
