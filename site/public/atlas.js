@@ -17,7 +17,7 @@ window.openAtlas=async root=>{
  <div class="summary" aria-live="polite">A carregar…</div><div class="results"></div></aside>
  <section class="canvas"><div id="geo" aria-label="Mapa interativo de Pardilhó"></div>
  <button class="reset">Ver freguesia</button></section>
- <div class="note">A cartografia e o limite da freguesia seguem o OpenStreetMap. Alguns locais podem ter mudado. As fichas sem coordenadas indicam apenas a morada. <a href="/pardilho.json" download>Dados do mapa</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap, ODbL</a> · <a href="https://cm-estarreja.pt/onde_comer">Município</a> · <a href="https://www.carnavalestarreja.pt/onde_comer">Carnaval de Estarreja</a></div>`
+ <div class="note">Localizações aproximadas · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap, ODbL</a></div>`
  const get=s=>root.querySelector(s),input=get('input'),filter=get('select'),result=get('.results')
  try{
  const {features,places,labels}=cache??=await fetch('/pardilho.json').then(r=>r.json())
