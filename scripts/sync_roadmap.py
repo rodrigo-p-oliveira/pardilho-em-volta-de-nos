@@ -38,6 +38,8 @@ def sync(session, tab, filename):
 
 def sync_sources(session):
     response = session.get("https://sheets.googleapis.com/v4/spreadsheets/1KQh1ahAuab1RkMrUzCUkaRPw5YllDzZonj1qopJOV0Y/values/Fontes!A1:J1000", timeout=30)
+    if not response.ok:
+        print("Sources API:", response.status_code, response.text[:1000])
     response.raise_for_status()
     rows = response.json()["values"]
     if rows[0] != ["ID", "Título", "Autor", "Data publicação", "URL", "Localizador", "ID arquivo", "Estado", "Referência original", "Publicar catálogo"]:
