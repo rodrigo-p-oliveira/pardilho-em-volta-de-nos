@@ -1,0 +1,40 @@
+import json
+from pathlib import Path
+from datetime import date
+import google.auth
+from google.auth.transport.requests import AuthorizedSession
+
+SHEET = "1Zi-i6haNA3t-Tt2-5MPPtB5yCv7ivAoeME5aRwrC9l8"
+HEADERS = ["ID", "Iniciativa", "Descrição pública", "Estado", "Publicar", "Ordem"]
+STATES = {"Disponível · em melhoria", "Disponível", "Em melhoria contínua", "Em desenvolvimento", "Planeado", "Em consideração"}
+
+def convert(rows):
+    if not rows or rows[0] != HEADERS:
+        raise ValueError("Unexpected roadmap headers")
+    items, seen = [], set()
+    for raw in rows[1:]:
+        if not any(raw):
+            continue
+        row = (raw + [""] * 6)[:6]
+        ident, title, description, status, publish, order = map(lambda x: str(x).strip(), row)
+        if publish != "Sim":
+            continue
+        if not ident or ident in seen or not title or not description or status not in STATES:
+            raise ValueError("Invalid public roadmap row")
+        seen.add(ident)
+        items.append(dict(id=ident, title=title, description=description, status=status, order=int(order)))
+    return sorted(items, key=lambda x: (x["order"], x["id"]))
+
+def main():
+    credentials, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/spreadsheets.readonly"])
+    session = AuthorizedSession(credentials)
+    response = session.get(f"https://sheets.googleapis.com/v4/spreadsheets/{SHEET}/values/'Roadmap público'!A1:F100", timeout=30)
+    response.raise_for_status()
+    items = convert(response.json()["values"])
+    target = Path("docs/roadmap.json")
+    if target.exists() and json.loads(target.read_text())["items"] == items:
+        return
+    target.write_text(json.dumps({"updated": date.today().isoformat(), "items": items}, ensure_ascii=False, indent=2) + "\n")
+
+if __name__ == "__main__":
+    main()
