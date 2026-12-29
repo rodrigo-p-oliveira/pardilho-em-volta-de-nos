@@ -156,6 +156,7 @@ function route(){
  inside.classList.toggle('archive',id==='arquivo')
  if(id==='arquivo'){archive(inside,part);inside.focus()}
  else if(id==='rede'){rede(inside);inside.focus()}
+ else if(id==='memoria'){memorias(inside);inside.focus()}
  else if(id==="mapa"){inside.innerHTML='<h1>Explorar Pardilhó</h1>';const fieldReady=window.openAtlas?.(inside)
  const field=inside.querySelector('input')
  if(part&&field)fieldReady?.then(()=>{if(field.isConnected&&field.oninput&&!field.value){try{field.value=decodeURIComponent(part);field.oninput()}catch{}}})
@@ -232,4 +233,42 @@ async function rede(root){
  find('.bar button').onclick=()=>{q.value=f.value=t.value='';mode=0;draw()}
  q.oninput=f.onchange=t.onchange=draw
  draw()
+}
+
+function memorias(root){
+ root.innerHTML=`<style>
+ #inside .memorias{display:grid;gap:26px;margin-top:24px}
+ .memorias .mem-hero{background:#25493f;color:#fff9e9;padding:clamp(24px,4vw,65px);display:grid;grid-template-columns:1.2fr 1fr;gap:25px;align-items:center}
+ .memorias .mem-hero h2{font:400 clamp(32px,4vw,65px)/1.05 Georgia,serif;color:inherit;margin:12px 0}
+ .memorias .mem-hero p{color:inherit;max-width:48ch}
+ .memorias .mem-hero img{width:100%;height:100%;max-height:300px;object-fit:cover;margin:0}
+ .memorias .mem-tabs{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid #bcb7a8;padding-bottom:12px}
+ .memorias button{cursor:pointer;background:transparent;color:#25493f;border:1px solid #bcb7a8;padding:10px 15px;font:1rem DM,sans-serif}
+ .memorias button[aria-pressed=true]{background:#25493f;color:#fff9e9}
+ .memorias .mem-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px}
+ .memorias .mem-card{display:flex;flex-direction:column;gap:10px;border-bottom:1px solid #bcb7a8;padding-bottom:16px;text-decoration:none}
+ .memorias .mem-card h3{font:400 1.65rem/1.15 Georgia,serif;margin:0;color:#25493f}
+ .memorias .mem-cover{height:150px;display:grid;place-items:center;color:#fff9e9;font:italic 2.2rem Georgia;overflow:hidden}
+ .memorias .mem-cover img{width:100%;height:100%;object-fit:cover;margin:0}
+ .memorias .mem-card p{margin:0;font:1rem/1.5 DM,sans-serif}
+ .memorias .mem-card small{color:#83402e}
+ .memorias .mem-note{border-left:5px solid #a53617;background:#efe1ca;padding:22px}
+ .memorias .mem-note h2{font:400 1.8rem Georgia;margin:0 0 12px}
+ @media(max-width:720px){.memorias .mem-hero{grid-template-columns:1fr}}
+ </style><a href="#">← Início</a><h1>Memórias</h1><p>Histórias da vila, dos lugares e de quem os conhece.</p><div class="memorias">
+ <section class="mem-hero"><div><small>MEMÓRIA COLETIVA</small><h2>O que fica de nós.</h2><p>Recordar os lugares, os ofícios e as pessoas que fizeram Pardilhó.</p><a href="#arquivo" style="color:inherit;text-decoration:underline">Explorar o arquivo ↗</a></div><img src="./ria.webp" alt="Imagem ilustrativa da ria"></section>
+ <div class="mem-tabs" aria-label="Temas de memória"></div><div role="status"></div><div class="mem-grid"></div>
+ <section class="mem-note"><h2>Uma história em construção</h2><p>A cronologia histórica está em investigação. Os testemunhos e documentos disponíveis podem ser consultados nas respetivas fontes.</p><a href="#mapa">Explorar os lugares no mapa ↗</a></section>
+ <section class="mem-note"><h2>Partilha a tua memória</h2><p>Fotografias, histórias de família e recordações dos lugares ajudam a preservar a memória coletiva. O canal de envio será disponibilizado numa próxima etapa.</p></section></div>`;
+ const tabs=root.querySelector('.mem-tabs'),grid=root.querySelector('.mem-grid'),status=root.querySelector('[role=status]');
+ const groups=[['Tudo',()=>true],['Pessoas',r=>r.type==='Entrevista'],['Lugares',r=>r.tags.some(t=>['Território','Arquitetura','Ambiente'].includes(t))||r.id==='CON-000035'],['Tradições e ofícios',r=>r.tags.some(t=>['Tradições','Construção naval','Artesanato','Trabalho'].includes(t))],['Fotografias e arquivos',r=>r.tags.includes('Fotografia')||r.type==='Arquivo'||r.id==='CON-000035']];
+ const colors=['#25493f','#a53617','#304858','#84602d'];
+ function draw(i){
+ tabs.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ grid.replaceChildren();
+ const rows=records.filter(groups[i][1]);status.textContent=rows.length+' referências';
+ if(i===0||i===2){for(const k of ['ribeiras','campos']){const a=el(grid,'a','','mem-card');a.href='#'+k;const cover=el(a,'div','','mem-cover');cover.style.background=colors[0];const img=new Image();img.src='./'+pages[k][2]+'.webp';img.alt='Imagem ilustrativa';cover.append(img);el(a,'small','História em preparação · imagem ilustrativa');el(a,'h3',pages[k][0]);el(a,'p',pages[k][3]);}}
+ rows.forEach((r,j)=>{const a=el(grid,'a','','mem-card');a.href=docUrl(r);const cover=el(a,'div',r.type,'mem-cover');cover.style.background=colors[j%colors.length];if(r.preview){const img=new Image();img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onload=()=>cover.replaceChildren(img);img.src=r.preview;}el(a,'small',r.type+' · '+r.author);el(a,'h3',r.title.replace(/^Memórias de Pardilhó · /,''));el(a,'p',r.summary);});
+ }
+ groups.forEach(([label],i)=>{const b=el(tabs,'button',label);b.type='button';b.onclick=()=>draw(i)});draw(0);
 }
