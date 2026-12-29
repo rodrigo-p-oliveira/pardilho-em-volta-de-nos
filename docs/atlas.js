@@ -1,7 +1,7 @@
 ;(()=>{
 const colors={'Comércio':'#83512f','Alojamento':'#895870','Infraestruturas':'#536273','Ria e natureza':'#326781','Cafés':'#9a491d','Restaurantes':'#bb361c','Empresas':'#4a465f','Serviços e ensino':'#38564a','Património':'#806023','Cultura e desporto':'#616631','Saúde e apoio':'#8c4059'}
 const categoryPaths={"Comércio":"M3 9h18l-2-5H5L3 9z M4 9v11h16V9 M9 20v-6h6v6","Alojamento":"M3 19V5 M3 15h18v4 M7 15V9h5a4 4 0 0 1 4 4v2 M3 19v2 M21 19v2","Infraestruturas":"M8 3 3 21 M16 3l5 18 M12 3v4 M12 10v4 M12 17v4","Ruas":"M8 3 3 21 M16 3l5 18 M12 3v4 M12 10v4 M12 17v4","Ria e natureza":"M3 9q3-4 6 0t6 0t6 0 M3 15q3-4 6 0t6 0t6 0 M3 21q3-4 6 0t6 0t6 0","Cafés":"M4 5h13v7a6 6 0 0 1-12 0V5 M17 6h2a3 3 0 0 1 0 6h-2 M3 21h17","Restaurantes":"M4 3v7a3 3 0 0 0 6 0V3 M7 3v18 M19 3c-4 3-4 8-4 11h4 M19 3v18","Empresas":"M3 21V10l6 3V7l6 4V3h4l2 18z M7 17h1 M12 17h1 M17 17h1","Serviços e ensino":"M2 8l10-5 10 5-10 5z M6 10v7q6 5 12 0v-7 M22 8v9","Património":"M3 8l9-5 9 5z M5 10v8 M10 10v8 M14 10v8 M19 10v8 M3 21h18","Cultura e desporto":"M8 3h8v8a4 4 0 0 1-8 0z M8 5H3v3a5 5 0 0 0 5 5 M16 5h5v3a5 5 0 0 1-5 5 M12 15v5 M8 21h8","Saúde e apoio":"M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"}
-const categoryIcon=c=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="'+(colors[c]||colors.Infraestruturas)+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+(categoryPaths[c]||'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18')+'"/></svg>'
+const categoryIcon=c=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" style="color:'+(colors[c]||colors.Infraestruturas)+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+(categoryPaths[c]||'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18')+'"/></svg>'
 const styles={
  field:['#e4e6d1'],green:['#cbd8b8'],industry:['#e4dcd1'],water:['#a4cadc'],
  stream:['#8db8ce',1.25],canal:['#74a6c0',3],path:['#c6bea9',1.2,'4 4'],road:['#c8b99f',3],main:['#bc9971',5],border:['#756a58',1.3,'5 7']
@@ -132,7 +132,7 @@ window.openAtlas=async (root,readMemories)=>{
  }
  for(const {pt,ps} of clusters){
  const p=ps[0],many=ps.length>1,xy=[p.lat,p.lon],title=many?ps.length+' locais':p.name
- const icon=L.divIcon({className:many?'pile':'pin',iconSize:many?[30,30]:[20,20],html:many?String(ps.length):'<i style="background:'+colors[p.cat]+'"></i>'})
+ const icon=L.divIcon({className:many?'pile':'pin',iconSize:many?[30,30]:[24,24],html:many?String(ps.length):'<i class="map-category-icon">'+categoryIcon(p.cat)+'</i>'})
  const m=L.marker(xy,{icon,title,alt:title}).addTo(pins)
  m.getElement().setAttribute('aria-label',title)
  if(!many)m.bindTooltip(text(title),{direction:'top',offset:[0,-9]})
