@@ -236,6 +236,7 @@ async function rede(root){
 }
 
 function memorias(root,part){
+if(part==='postal-da-ribeira')return leituraAlbum(root);
 root.innerHTML=`<style>
  #inside .memorias{display:grid;gap:26px;margin-top:24px}
  .memorias .mem-hero{background:#25493f;color:#fff9e9;padding:clamp(22px,3vw,44px);display:grid;grid-template-columns:1.2fr 1fr;gap:25px;align-items:center}
@@ -289,7 +290,53 @@ for(const [id,label] of topics){const a=el(nav,'a',label);a.href='#memoria'+(id?
 const lead=`<section class="mem-lead"><div><small>História · Em investigação</small><h2>Uma vila entre a terra e a água</h2><p>Das origens à atualidade, uma leitura das transformações do território, dos modos de vida e das pessoas de Pardilhó.</p><a href="#arquivo">Consultar fontes ↗</a></div><figure style="margin:0"><img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhajkAiuhhpy9EcUj4_q55CLFuv5L3iwvA1uSEUQ2FYi7OjmIlvrNVOe4xzCozgwdJin4kVd_ILzrebXQ8zjQukNZoE8xjqQrcqYlVXGb5MVBAGfISSlsG0sNiLSZKZVHcjcqamK8UDUGo/s320/Aldeia+1.jpg" alt="Imagem da Ribeira da Aldeia, do arquivo de Marco Pereira" referrerpolicy="no-referrer"><figcaption style="font-size:.8rem;margin-top:8px;color:#25493f">Ribeira da Aldeia · <a  href="https://historia-estarreja-murtosa.blogspot.com/2017/05/ribeira-da-aldeia-pardilho.html" target="_blank" rel="noopener noreferrer">Fonte: Marco Pereira ↗</a></figcaption></figure></section>`;
 const stories=[['tradicoes','Tradições','A arte de construir barcos','Ofícios e saberes ligados à Ria.'],['pessoas','Pessoas','Vozes de Pardilhó','Recordações e testemunhos de quem conhece a vila.'],['lugares','Lugares','As ribeiras','Lugares onde a terra encontra a água.'],['album','Álbum','Pardilhó de outros tempos','Fotografias e postais que ajudam a conhecer o passado.']];
 if(!active||active==='historia')content.insertAdjacentHTML('beforeend',lead);
-if(!active||stories.some(x=>x[0]===active)){if(!active)el(content,'h2','Fragmentos de memória','mem-heading');const grid=el(content,'div','','mem-stories');for(const [id,label,title,desc] of stories.filter(x=>!active||x[0]===active)){const a=el(grid,'article','');el(a,'small',label+' · Em preparação');el(a,'h3',title);el(a,'p',desc);const l=el(a,'a','Consultar fontes ↗');l.href=active?'#arquivo':'#memoria/'+id;}}
+if(!active||stories.some(x=>x[0]===active)){if(!active)el(content,'h2','Fragmentos de memória','mem-heading');const grid=el(content,'div','','mem-stories');for(const [id,label,title,desc] of stories.filter(x=>!active||x[0]===active)){const a=el(grid,'article','');if(id==='lugares'){
+ el(a,'small',label);el(a,'h3','Um postal, uma procissão e uma ribeira');el(a,'p','Três momentos na Ribeira da Aldeia.');el(a,'a','Ler memória →').href='#memoria/postal-da-ribeira';continue;
+}
+el(a,'small',label+' · Em preparação');el(a,'h3',title);el(a,'p',desc);const l=el(a,'a','Consultar fontes ↗');l.href=active?'#arquivo':'#memoria/'+id;}}
 if(!active||active==='cronologia'){el(content,'h2','Através do tempo','mem-heading');el(content,'small','Capítulos em preparação');const eras=el(content,'div','','mem-eras');for(const [title,desc] of [['Origens','Povoamento'],['Época moderna','Instituições e território'],['Século XIX','Transformações'],['Século XX–XXI','Memória contemporânea']]){const a=el(eras,'article','');el(a,'h3',title);el(a,'p',desc);}}
 if(active&&active!=='historia'&&active!=='cronologia'){const predicates={pessoas:r=>r.type==='Entrevista',lugares:r=>r.tags.some(t=>['Território','Arquitetura','Ambiente'].includes(t))||r.id==='CON-000035',tradicoes:r=>r.tags.some(t=>['Tradições','Construção naval','Artesanato','Trabalho'].includes(t)),album:r=>r.tags.includes('Fotografia')||r.type==='Arquivo'||r.id==='CON-000035'};el(content,'h2','Fontes disponíveis','mem-heading');const grid=el(content,'div','','mem-grid');for(const r of records.filter(predicates[active])){const a=el(grid,'a','','mem-card');a.href=docUrl(r);if(r.preview){const img=new Image();img.src=r.preview;img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';a.append(img);}el(a,'small',r.type+' · '+r.author);el(a,'h3',r.title);el(a,'p',r.summary);}}
+}
+
+function leituraAlbum(root){
+ const source=records.find(r=>r.id==='CON-000035')
+ document.title='Um postal, uma procissão e uma ribeira · Memórias · Pardilhó'
+ root.innerHTML=`<style>
+ #inside .album-read{color:#232920;--green:#25493f;--rule:1px solid #bdb29d}
+ .album-read .edges{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:var(--rule);padding:13px 0;color:var(--green);font:14px DM,sans-serif}
+ .album-read a:hover,.album-read summary:hover{text-decoration:underline;text-underline-offset:4px}
+ #inside .album-read small{display:block;color:#855029;font:700 12px DM,sans-serif;letter-spacing:.13em;text-transform:uppercase;margin-top:24px}
+ #inside .album-read h1{font:400 clamp(38px,4.7vw,72px)/1.01 Georgia,serif;letter-spacing:-.043em;margin:14px 0 18px;text-wrap:balance}
+ #inside .album-read .deck{font:19px/1.42 DM,sans-serif;max-width:49ch;margin:0 0 25px}
+ .album-read .spread{display:grid;grid-template-columns:51% 45%;gap:4%;align-items:start}
+ #inside .album-read .prose p{font:20px/1.58 Georgia,serif;margin:0 0 1em}
+ .album-read .prose p:first-child:first-letter{float:left;font:65px/.84 Georgia,serif;padding:5px 8px 0 0;color:var(--green)}
+ .album-read figure{background:#fffbef;padding:12px;box-shadow:0 4px 12px #50391a20;transform:rotate(-1.3deg);margin:6px;min-width:0}
+ #inside .album-read img{display:block;width:100%;height:auto;margin:0}
+ .album-read figcaption{font:12px/1.5 DM,sans-serif;color:#645c4d;padding-top:8px;text-align:left}
+ .album-read figcaption a,.album-read details a{text-decoration:underline}
+ .album-read .dates{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:12px 0 22px}
+ .album-read .dates div{border-top:2px solid var(--green);padding:9px 0}
+ .album-read .dates b{display:block;color:var(--green);font:32px Georgia,serif;margin-bottom:6px}
+ .album-read details{flex:1;min-width:210px;line-height:1.6}
+ .album-read summary{cursor:pointer}
+ .album-read .more{border-top:var(--rule);font:21px Georgia,serif;align-items:start}
+ .album-read .more a{flex:1;min-width:200px}
+ @media(max-width:760px){.album-read .spread{display:flex;flex-direction:column;gap:22px;align-items:stretch}.album-read figure{order:-1}.album-read .dates{gap:9px;font-size:12px}.album-read .dates b{font-size:21px}#inside .album-read .prose p{font-size:18px}}
+ </style><article class="album-read">
+ <div class="edges"><a href="#memoria/lugares">← Memórias / Lugares</a><span>1 min de leitura</span></div>
+ <small>Lugares · Ribeira da Aldeia</small>
+ <h1>Um postal, uma procissão e uma ribeira</h1>
+ <p class="deck">Na mesma margem descarregavam-se mercadorias, construíam-se barcos e recebia-se a procissão de São Pedro.</p>
+ <div class="spread"><div class="prose">
+ <p>Num postal dos anos 60, a Ribeira da Aldeia aparece num dia de trabalho. Entre as mercadorias que passavam de terra para os barcos e dos barcos para terra havia materiais de construção.</p>
+ <p>Em 1973, a procissão de São Pedro chegou à ribeira. O percurso repetiu-se durante alguns anos. Já nas fotografias de 2016, veem-se o parque de merendas e o parque infantil.</p>
+ <p>Há também barcos desta margem cuja história continua longe de Pardilhó. No início do século XX, os varinos e as fragatas que aqui se construíam destinavam-se ao Tejo.</p>
+ <p>Em 1956, Manuel Dias Bastos fundou um estaleiro na ribeira. José Duarte da Silva, conhecido por Pitarma, e Diniz Tavares de Matos deram continuidade à oficina, onde se construíam e reparavam barcos de recreio em madeira.</p></div>
+ <figure><a href="${source.url}" target="_blank" rel="noopener noreferrer"><img src="${source.preview}" alt="Ribeira da Aldeia, Pardilhó" referrerpolicy="no-referrer"></a><figcaption>Ribeira da Aldeia · <a href="${source.url}" target="_blank" rel="noopener noreferrer">Ver imagens na publicação de Marco Pereira ↗</a></figcaption></figure></div>
+ <div class="dates"><div><b>Anos 60</b>O postal das mercadorias</div><div><b>1973</b>A procissão de São Pedro</div><div><b>2016</b>O parque de merendas</div></div>
+ <div class="edges" style="border-top:var(--rule)"><details><summary>Fontes e créditos</summary>Marco Pereira, <a href="${source.url}" target="_blank" rel="noopener noreferrer">Ribeira da Aldeia (Pardilhó) ↗</a>, 29 de maio de 2017. O artigo reproduz o folheto <i>Ribeiras de Pardilhó</i>, Junta de Freguesia de Pardilhó e Ventos da Ria, junho de 2016. <a href="#arquivo/CON-000035">Ficha no arquivo →</a></details><a href="#mapa/Ribeira%20da%20Aldeia">Ver Ribeira da Aldeia no mapa ↗</a></div>
+ <small>Também no arquivo</small><div class="edges more"><a href="#arquivo/CON-000001">Mestre Felisberto e a construção de um mercantel →</a><a href="#arquivo/CON-000024">Memórias de Pardilhó com Marco Pereira →</a></div></article>`
+ const img=root.querySelector('.album-read img')
+ img.onerror=()=>{img.parentElement.hidden=true}
 }
