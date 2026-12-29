@@ -26,6 +26,32 @@ body.expanded #indice{visibility:visible;transform:none}
 #inside:not(.atlas)>h1{margin:20px 0 14px}
 #inside:not(.atlas)>small{margin-top:22px}
 #inside:not(.atlas)>.list,#inside:not(.atlas)>img,#inside:not(.atlas)>iframe{max-width:960px}
+
+#inside.rede{container-type:inline-size}
+#inside.rede .bar,#inside.rede .catalog{max-width:none}
+#inside.rede .bar{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,minmax(12rem,18%)) auto;gap:12px}
+#inside.rede .bar>*{min-width:0}
+#inside.rede .views{display:flex;gap:6px 12px;border-bottom:1px solid #bcb7a8;margin:0 0 16px}
+#inside.rede .views button{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;padding:8px 4px;margin-bottom:-1px}
+#inside.rede .views button:is(:hover,[aria-pressed=true]){color:#25493f;border-color:#25493f}
+#inside.rede .views button:last-child{margin-left:auto}
+#inside.rede .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,1.6cqw,30px)}
+#inside.rede .cards article{min-width:0;overflow-wrap:anywhere}
+#inside.rede .cards article h2{font-size:clamp(26px,2.4cqw,38px);text-wrap:balance}
+#inside.rede [role=status]{font-size:.92rem;color:#524e45}
+@container (max-width:1050px){
+ #inside.rede .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #inside.rede .bar:not(.views){grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+ #inside.rede .bar input{grid-column:1/-1}
+}
+@container (max-width:700px){
+ #inside.rede .cards{grid-template-columns:minmax(0,1fr)}
+ #inside.rede .bar:not(.views){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #inside.rede .bar:not(.views) button{grid-column:1/-1}
+ #inside.rede .bar>*{font-size:.9rem;padding-inline:5px}
+ #inside.rede .views button:last-child{margin-left:0}
+ #inside.rede .cards article h2{min-height:110px}
+}
 </style></head> <body><nav id="rail" aria-label="Navegação principal"> <button aria-label="Abrir menu" id="menu" aria-expanded="false" aria-controls="indice"><svg viewBox="0 0 32 32"><path d="M1 7h30M1 16h30M1 25h30"></path></svg></button>  <button aria-label="Pesquisar" id="search"><svg viewBox="0 0 32 32"><circle cx="13" cy="13" r="10"></circle><path d="m20 20 10 10"></path></svg></button></nav><aside id="indice" aria-label="Secções" inert><div class="links"><a href="#mapa">Mapa</a><hr><a href="#memoria">Memória</a><hr><a href="#dossies">Dossiês</a><hr><a href="#rede">Outros olhares</a><hr><a href="#projeto">O projeto</a></div></aside><div id="publication"> <div class="front"> <header> <div class="mast"> <a href="#" aria-label="Início"><img src="./logo.svg?v=2a-b" alt="Pardilhó em volta de nós"></a> <figure class="epigrafe"> <blockquote>Tudo, em volta de nós,<br>Tinha um aspecto de alma.</blockquote> <figcaption>— Teixeira de Pascoaes, <cite>Elegia do Amor</cite> (1906)</figcaption> </figure> </div>  </header> <main id="home"> <section class="hero" aria-label="Destaques"></section> <div class="lower"> <a class="tile" href="#mapa"><img src="./mapa.webp" alt=""><div><small>Mapa</small><h2>Explorar Pardilhó</h2></div></a> <section class="docs" aria-label="Dossiês em destaque"></section> </div> </main> </div> <main id="inside" hidden tabindex="-1"></main> <footer>Protótipo editorial · Imagens ilustrativas geradas por IA <a href="#projeto">O projeto ↗</a></footer></div> <dialog aria-labelledby="modalHeading"><button class="close" aria-label="Fechar">×</button><h2 id="modalHeading"></h2><div id="panel"></div></dialog> <script defer src="./lib/leaflet.js"></script><script defer src="./atlas.js?v=multi3"></script><script type="module" src="./app.js?v=titulos48"></script> <script type="module">const menu=document.querySelector('#menu'), side=document.querySelector('#indice'), pub=document.querySelector('#publication')
 function mark(){for(const a of side.querySelectorAll('a')){if(a.hash===location.hash)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}}
 function displayMenu(open){
