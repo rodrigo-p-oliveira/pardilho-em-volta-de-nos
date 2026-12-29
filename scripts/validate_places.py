@@ -145,7 +145,8 @@ def assess(p, proposals, ai, duplicate=False, *, evidence=None, today=None):
             "Propostas":" | ".join(q["ID revisão"] for q in proposals)}
 
 
-def evaluate(places, queue, opinions, boundary=None):
+def evaluate(places, queue, opinions, boundary=None, verified_evidence=None):
+    verified_evidence = verified_evidence or {}
     by_id = defaultdict(list)
     ids = {p["ID"] for p in places}
     if len(ids)!=len(places) or not places or "" in ids:
@@ -161,7 +162,8 @@ def evaluate(places, queue, opinions, boundary=None):
     for p in places:
         url = p["Fonte URL"].rstrip("/")
         dup = names[agent.normal(p["Nome"])] > 1 or (OSM.fullmatch(url) and urls[url]>1)
-        result = assess(p, by_id[p["ID"]], opinions.get(p["ID"]), dup)
+        result = assess(p, by_id[p["ID"]], opinions.get(p["ID"]), dup,
+                        evidence=verified_evidence.get(p["ID"]) if boundary is not None else None)
         if boundary is not None and (xy := point(p["Latitude"], p["Longitude"])):
             from scripts.caop_boundary import classify
             location = classify(boundary, *xy)
