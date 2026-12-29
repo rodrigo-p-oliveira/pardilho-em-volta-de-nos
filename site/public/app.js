@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s)
 const pages={
- mapa:['Explorar Pardilhó','Mapa','mapa','Ruas, cafés, restaurantes, empresas, património e espaços públicos.'],
+ mapa:['Mapa','Mapa','mapa','Ruas, cafés, restaurantes, empresas, património e espaços públicos.'],
  memoria:['Memória','','','Histórias da vila, dos lugares e de quem os conhece.'],
  dossies:['Dossiês','','','Questões em aberto sobre o território. Cada dossiê começa com perguntas a investigar.'],
  projeto:['O projeto','','','Pardilhó em Volta de Nós é uma iniciativa independente para conhecer a vila, reunir memórias dispersas e acompanhar as decisões que mudam o território.','Uma fotografia antiga pode ajudar a localizar um caminho. Uma conversa sobre esse caminho pode revelar o que mudou e levantar perguntas sobre o que aí vem. É essa ligação que queremos fazer entre o mapa, a memória e os dossiês.','Este protótipo usa imagens ilustrativas geradas por IA. Os textos são propostas editoriais para discussão.'],
@@ -61,7 +61,7 @@ function route(){
  home.hidden=active;inside.hidden=!active;inside.innerHTML=''
  document.title=(active?pages[id][0]+' · ':'')+'Pardilhó em Volta de Nós'
  inside.classList.toggle("atlas",id==="mapa")
- if(id==="mapa"){inside.innerHTML='<h1>Explorar Pardilhó</h1>';window.openAtlas?.(inside);inside.focus()}
+ if(id==="mapa"){inside.innerHTML='<h1>Mapa</h1>';window.openAtlas?.(inside);inside.focus()}
  else if(active){
  const [title,category,img,...text]=pages[id]
  inside.innerHTML='<a href="#">← Início</a>'+(category&&id!=='mapa'?'<small>'+category+' · Em preparação</small>':'')+'<h1>'+title+'</h1>'+text.map(t=>'<p>'+t+'</p>').join('')
