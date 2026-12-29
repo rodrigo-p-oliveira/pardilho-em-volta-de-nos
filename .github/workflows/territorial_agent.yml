@@ -75,17 +75,8 @@ jobs:
           WRITE_VALIDATION: 'true'
           RESEARCH_VALIDATION: 'true'
           CAOP_VALIDATION: 'true'
-          PUBLISH_APPROVED: ${{ (inputs.mode == 'monthly' || github.event_name == 'schedule') && 'true' || 'false' }}
+          PUBLISH_APPROVED: 'false'
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      - if: success() && (inputs.mode == 'monthly' || github.event_name == 'schedule')
-        run: |
-          git add docs/pardilho.json
-          if git diff --cached --quiet; then exit 0; fi
-          git config user.name 'pardilho-agent'
-          git config user.email 'pardilho-agent@users.noreply.github.com'
-          git commit -m 'Update approved territorial map places'
-          git pull --rebase origin main
-          git push origin HEAD:main
       - if: always() && (inputs.mode == 'validate' || inputs.mode == 'monthly' || github.event_name == 'schedule')
         uses: actions/upload-artifact@v4
         with:
