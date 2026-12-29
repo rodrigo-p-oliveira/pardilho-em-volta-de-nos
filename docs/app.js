@@ -1,5 +1,82 @@
 const $=s=>document.querySelector(s)
+const records=[{"id":"CON-000035","title":"Ribeira da Aldeia (Pardilhó)","url":"https://historia-estarreja-murtosa.blogspot.com/2017/05/ribeira-da-aldeia-pardilho.html","type":"Artigo","author":"Marco Pereira","tags":["História","Construção naval"],"summary":"Postal dos anos 1960, procissão de 1973 e imagens de 2016.","date":"2017-05-29","platform":"Blogger"},{"id":"CON-000022","title":"Do “caixote do lixo” para os livros · Marco Pereira","url":"https://www.publico.pt/2017/08/06/culturaipsilon/noticia/do-caixote-do-lixo-para-os-livros-as-historias-de-um-advogado-garimpeiro-1781238","type":"Artigo","author":"Mariana Correia Pinto","tags":["História","Literatura"],"summary":"Perfil de Marco Pereira no Público, com fotografia de Adriano Miranda.","date":"2017-08-06","platform":"Público"},{"id":"CON-000012","title":"Casas do estilo Farinhas","url":"https://historia-estarreja-murtosa.blogspot.com/2010/03/casas-do-estilo-farinhas.html","type":"Artigo","author":"Marco Pereira","tags":["Arquitetura","História"],"summary":"O estilo do construtor Francisco Farinhas e a evolução urbana da vila.","date":"2010-03-08","platform":"Blogger"},{"id":"CON-000001","title":"Mestre Felisberto e a construção de um mercantel","url":"https://www.youtube.com/watch?v=uKGk9jn95uY","type":"Vídeo","author":"Ondas da Serra","tags":["Construção naval","Tradições"],"summary":"Na Tabuada, o mestre explica como se constrói um dos barcos de trabalho da ria.","date":"2020-07-10","platform":"YouTube"},{"id":"CON-000024","title":"Memórias de Pardilhó · Marco Pereira","url":"https://memoriaparatodos.pt/inweb/interview.aspx?ida=1272&lang=PO&ns=2001000","type":"Entrevista","author":"Memória para Todos","tags":["Infância","Indústria","História oral"],"summary":"As brincadeiras de infância e a relação entre o campo e a fábrica.","date":"","platform":"Memória para Todos"},{"id":"CON-000025","title":"Memórias de Pardilhó · Paulo Nunes","url":"https://memoriaparatodos.pt/inweb/interview.aspx?ida=1165&lang=PO&ns=2001000","type":"Entrevista","author":"Memória para Todos","tags":["Ambiente","Turismo","História oral"],"summary":"As mudanças na ria e a criação da Picapeixe.","date":"","platform":"Memória para Todos"},{"id":"CON-000026","title":"Memórias de Pardilhó · Maria Matos","url":"https://memoriaparatodos.pt/inweb/interview.aspx?ida=1373&lang=PO&ns=2001000","type":"Entrevista","author":"Memória para Todos","tags":["Artesanato","Tradições","História oral"],"summary":"O fabrico de tamancos, as festas e a Ribeira da Aldeia.","date":"","platform":"Memória para Todos"},{"id":"CON-000027","title":"Memórias de Pardilhó · Helena Tavares","url":"https://memoriaparatodos.pt/inweb/interview.aspx?ida=1164&lang=PO&ns=2001000","type":"Entrevista","author":"Memória para Todos","tags":["Tradições","Associativismo","História oral"],"summary":"A vida associativa, as padeiras e o Grupo Etnográfico.","date":"","platform":"Memória para Todos"},{"id":"CON-000028","title":"Memórias de Pardilhó · António José da Silva Tavares","url":"https://memoriaparatodos.pt/inweb/interview.aspx?ida=1268&lang=PO&ns=2001000","type":"Entrevista","author":"Memória para Todos","tags":["História","Trabalho","História oral"],"summary":"O transporte de sal e o percurso da família.","date":"","platform":"Memória para Todos"},{"id":"CON-000029","title":"Memórias de Pardilhó · António Amador da Silva Esteves","url":"https://memoriaparatodos.pt/inweb/interview.aspx?ida=1168&lang=PO&ns=2001000","type":"Entrevista","author":"Memória para Todos","tags":["Associativismo","Desporto","História oral"],"summary":"A formação da associação Saavedra Guedes e a vida cultural.","date":"","platform":"Memória para Todos"},{"id":"CON-000030","title":"Memórias de Pardilhó · António da Silva Esteves","url":"https://memoriaparatodos.pt/inweb/interview.aspx?ida=1167&lang=PO&ns=2001000","type":"Entrevista","author":"Memória para Todos","tags":["Construção naval","Trabalho","História oral"],"summary":"Memórias de um mestre construtor naval e do seu estaleiro.","date":"","platform":"Memória para Todos"},{"id":"CON-000031","title":"Memórias de Pardilhó · Maria do Carmo Santos","url":"https://memoriaparatodos.pt/inweb/interview.aspx?ida=1271&lang=PO&ns=2001000","type":"Entrevista","author":"Memória para Todos","tags":["Tradições","Trabalho","História oral"],"summary":"Costura, bailes e festas de São Pedro.","date":"","platform":"Memória para Todos"},{"id":"CON-000032","title":"Memórias de Pardilhó · António Lamego","url":"https://memoriaparatodos.pt/inweb/interview.aspx?ida=1267&lang=PO&ns=2001000","type":"Entrevista","author":"Memória para Todos","tags":["Associativismo","Construção naval","História oral"],"summary":"Os bailes, o moliço e as coletividades.","date":"","platform":"Memória para Todos"},{"id":"CON-000033","title":"Memórias de Pardilhó · Manuel Ramos","url":"https://memoriaparatodos.pt/inweb/interview.aspx?ida=1273&lang=PO&ns=2001000","type":"Entrevista","author":"Memória para Todos","tags":["Teatro","Música","História oral"],"summary":"Acordeão nos bailes e teatro local.","date":"","platform":"Memória para Todos"},{"id":"CON-000034","title":"Memórias de Pardilhó · Moisés Santos","url":"https://memoriaparatodos.pt/inweb/interview.aspx?ida=1269&lang=PO&ns=2001000","type":"Entrevista","author":"Memória para Todos","tags":["Música","História","História oral"],"summary":"Atuação em festas e orquestras locais.","date":"","platform":"Memória para Todos"},{"id":"CON-000036","title":"As seis ribeiras de Pardilhó · Telhadouro","url":"https://despertarpardilho.blogspot.com/2010/05/as-seis-ribeiras-de-pardilho-telhadouro.html","type":"Artigo","author":"Vasco Martins","tags":["Território","Memória"],"summary":"Vasco Martins dedica esta entrada da série sobre as seis ribeiras de Pardilhó ao Telhadouro.","date":"2010-05","platform":"Blogger"},{"id":"CON-000002","title":"Despertar Pardilhó","url":"https://despertarpardilho.blogspot.com/","type":"Blogue","author":"Vasco Martins","tags":["Memória","Sociedade"],"summary":"Vasco Martins escreve sobre a vida pública de Pardilhó e percorre as seis ribeiras da vila. Há textos de 2010 e 2011.","date":"","platform":"Blogger"},{"id":"CON-000009","title":"Pardilhó dos Nossos Tempos","url":"https://pardilhodosnossostempos.blogspot.com/","type":"Blogue","author":"António Almeida","tags":["Memória","Fotografia"],"summary":"No blogue «Pardilhó – Estarreja», António Almeida reúne fotografias e textos sobre a vila, as pessoas e a paisagem. Há publicações desde, pelo menos, 2009.","date":"","platform":"Blogger"},{"id":"CON-000010","title":"Memória para Todos · Pardilhó","url":"https://memoriaparatodos.pt/inweb/ficha.aspx?id=87&lang=UK&ns=310000&pid=30","type":"Arquivo","author":"Memória para Todos","tags":["Memória","História oral","Construção naval"],"summary":"Moradores de Pardilhó recordam o trabalho nos estaleiros e nos campos, os esteiros da ria e a vida das coletividades.","date":"","platform":"Memória para Todos"},{"id":"CON-000011","title":"História de Estarreja e Murtosa · Pardilhó","url":"https://historia-estarreja-murtosa.blogspot.com/search/label/Fg.%20Pardilh%C3%B3","type":"Blogue","author":"Marco Pereira","tags":["História","Literatura","Memória"],"summary":"Marco Pereira reúne textos sobre a história de Pardilhó e as suas figuras, entre elas o poeta e tradutor José Bento.","date":"","platform":"Blogger"}]
+
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()
+const matchesText=(s,q)=>norm(q).split(' ').every(w=>norm(s).includes(w))
+const el=(p,t,v,cls)=>{const a=document.createElement(t);if(cls)a.className=cls;a.textContent=v;p.append(a);return a}
+function result(p,title,meta,href){
+ const a=el(p,'a','','entry');a.href=href
+ el(a,'span',title);el(a,'em',meta);return a
+}
+const docUrl=r=>'#arquivo/'+r.id
+const fields=r=>[r.title,r.type,r.tags,r.author,r.summary,r.date,r.platform,r.id].join(' ')
+let geo
+function globalSearch(input,out){
+ let places=[],notice='A procurar lugares…'
+ function draw(){
+  if(!out.isConnected)return
+  const q=input.value.trim();out.replaceChildren()
+  function section(title,rows){
+   if(!rows.length)return
+   el(out,'h3',title+' · '+rows.length)
+   for(const row of rows)result(out,...row)
+  }
+  section('No site',keys.filter(k=>matchesText(pages[k].join(' '),q)).map(k=>[pages[k][0],pages[k][1]||'Secção','#'+k]))
+  if(!q)return
+  section('Arquivo',records.filter(r=>matchesText(fields(r),q)).map(r=>[r.title,r.type,docUrl(r)]))
+  section('No mapa',places.filter(p=>matchesText([p.name,p.cat,p.addr].join(' '),q)).map(p=>[p.name,p.cat,'#mapa/'+encodeURIComponent(p.name)]))
+  if(notice)el(out,'p',notice)
+  if(!out.children.length)el(out,'p','Sem resultados. Experimenta «ria» ou «Marco Pereira».')
+ }
+ input.oninput=draw;draw()
+ geo??=fetch('./pardilho.json',{cache:'no-cache'}).then(r=>r.json()).then(data=>{
+ const items=[...data.places],seen=new Set(items.map(x=>norm(x.name)))
+ for(const {properties:{k,n}} of data.features)if(n&&['road','path','main'].includes(k)&&!seen.has(norm(n))){items.push({name:n,cat:'Ruas'});seen.add(norm(n))}
+ return items.sort((a,b)=>a.name.localeCompare(b.name,'pt'))
+ })
+ geo.then(items=>{places=items;notice='';draw()}).catch(()=>{geo=null;notice='Pesquisa de lugares indisponível.';draw()})
+}
+let filters=['','','']
+function archive(root,key){
+ const item=records.find(r=>r.id===key)
+ root.innerHTML='<a href="#arquivo">← Arquivo</a>'
+ if(item){
+ document.title=item.title+' · Arquivo de Pardilhó'
+ el(root,'h1',item.title)
+ el(root,'p',[item.type,item.author,item.platform!==item.author?item.platform:'',item.date].filter(Boolean).join(' · '),'byline')
+ el(root,'p',item.summary)
+ const src=el(root,'a','Consultar original ↗','sourceLink')
+ src.href=item.url;src.target='_blank';src.rel='noopener noreferrer'
+ const topics=el(root,'div','','topics')
+ item.tags.forEach(t=>el(topics,'button',t).onclick=()=>{filters=['','',t];location.hash='arquivo'})
+ const related=records.filter(r=>r!==item).map(r=>[r,r.tags.filter(t=>item.tags.includes(t)).length+Number(r.author===item.author)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,4)
+ if(related.length){el(root,'h2','Também no arquivo');for(const [r] of related)result(root,r.title,r.type,docUrl(r))}
+ return
+ }
+ root.innerHTML='<a href="#">← Início</a><h1>Arquivo</h1><p>Documentos, imagens e testemunhos sobre Pardilhó, reunidos por tema e por autor.</p><div class="filters"><input type="search" placeholder="Pesquisar nomes, temas ou palavras" aria-label="Pesquisar no arquivo"><select aria-label="Formato"></select><select aria-label="Tema"></select><button>Limpar filtros</button></div><div role="status"></div><div class="shelf"></div>'
+ const [q,f,t]=root.querySelectorAll('input,select'),shelf=root.querySelector('.shelf')
+ for(const [sel,label,vals] of [[f,'Todos os formatos',records.map(r=>r.type)],[t,'Todos os temas',records.flatMap(r=>r.tags)]]){
+ sel.add(new Option(label,''));for(const v of [...new Set(vals)].sort((a,b)=>a.localeCompare(b,'pt')))sel.add(new Option(v,v))
+ }
+ function draw(){
+ filters=[q.value,f.value,t.value]
+ const rows=records.filter(r=>matchesText(fields(r),q.value)&&(!f.value||r.type===f.value)&&(!t.value||r.tags.includes(t.value)))
+ root.querySelector('[role=status]').textContent=rows.length?rows.length+(rows.length===1?' registo':' registos'):'Sem resultados. Experimenta limpar os filtros.'
+ shelf.replaceChildren()
+ for(const r of rows){
+ const a=el(shelf,'a','','folio');a.href=docUrl(r)
+ el(a,'em',[r.type,r.date.slice(0,4)].filter(Boolean).join('  ·  '))
+ el(a,'h2',r.title);el(a,'div',r.summary);el(a,'span',r.author+' ↗')
+ }
+ }
+ ;[q.value,f.value,t.value]=filters
+ q.oninput=f.onchange=t.onchange=draw
+ root.querySelector('button').onclick=()=>{q.value=f.value=t.value='';draw()}
+ draw()
+}
+
 const pages={
+ arquivo:['Arquivo','','','Entrevistas, artigos e documentos de Pardilhó'],
  rede:['Outros olhares','','','Blogues, fotografias, filmes e exposições sobre Pardilhó'],
  mapa:['Explorar Pardilhó','Mapa','mapa','Ruas, cafés, restaurantes, empresas, património e espaços públicos.'],
  memoria:['Memória','','','Histórias da vila, dos lugares e de quem os conhece.'],
@@ -43,14 +120,10 @@ function carousel(selector,items,delay){
 const modal=$('dialog')
 function openPanel(search){
  $('#modalHeading').textContent=search?'Pesquisar':'Menu'
- $('#panel').innerHTML=search?'<input type="search" aria-label="Pesquisar no site" placeholder="Procurar histórias, lugares e dossiês"><div id="results"></div>':list(['mapa','memoria','dossies','rede','projeto','ribeiras','eco'])
+ $('#panel').innerHTML=search?'<input type="search" aria-label="Pesquisar no site" placeholder="Pesquisar no site, arquivo e mapa"><div id="results"></div>':list(['mapa','memoria','dossies','rede','projeto','ribeiras','eco'])
  modal.showModal();document.dispatchEvent(new Event('modal'))
  if(search){
- const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/-/g,' ')
- const input=$('#panel input');input.focus()
- input.oninput=()=>{const found=keys.filter(k=>norm(pages[k].join(' ')).includes(norm(input.value.trim())))
- $('#results').innerHTML=found.length?list(found):'<p>Sem resultados. Experimenta «Ria» ou «Eco-Parque».</p>'}
- input.oninput()
+ const input=$('#panel input');input.focus();globalSearch(input,$('#results'))
  }
 }
 $('#menu').onclick=()=>openPanel(false);$('#search').onclick=()=>openPanel(true)
@@ -59,14 +132,20 @@ function route(){
  const closeAtlas=window.closeAtlas
  window.closeAtlas=null
  closeAtlas?.()
- const id=location.hash.slice(1),inside=$('#inside'),home=$('#home')
+ const [id,part]=location.hash.slice(1).split('/')
+ const inside=$('#inside'),home=$('#home')
  const active=keys.includes(id)
  home.hidden=active;inside.hidden=!active;inside.innerHTML=''
  document.title=(active?pages[id][0]+' · ':'')+'Pardilhó em Volta de Nós'
  inside.classList.toggle("atlas",id==="mapa")
  inside.classList.toggle('rede',id==='rede')
- if(id==='rede'){rede(inside);inside.focus()}
- else if(id==="mapa"){inside.innerHTML='<h1>Explorar Pardilhó</h1>';window.openAtlas?.(inside);inside.focus()}
+ inside.classList.toggle('archive',id==='arquivo')
+ if(id==='arquivo'){archive(inside,part);inside.focus()}
+ else if(id==='rede'){rede(inside);inside.focus()}
+ else if(id==="mapa"){inside.innerHTML='<h1>Explorar Pardilhó</h1>';const fieldReady=window.openAtlas?.(inside)
+ const field=inside.querySelector('input')
+ if(part&&field)fieldReady?.then(()=>{if(field.isConnected&&field.oninput&&!field.value){try{field.value=decodeURIComponent(part);field.oninput()}catch{}}})
+ inside.focus()}
  else if(active){
  const [title,category,img,...text]=pages[id]
  inside.innerHTML='<a href="#">← Início</a>'+(category&&id!=='mapa'?'<small>'+category+' · Em preparação</small>':'')+'<h1>'+title+'</h1>'+text.map(t=>'<p>'+t+'</p>').join('')
