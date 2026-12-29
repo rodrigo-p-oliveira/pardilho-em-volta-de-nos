@@ -11,7 +11,7 @@ let cache
 window.openAtlas=async (root,readMemories)=>{
  let dead=false,map
  window.closeAtlas=()=>{dead=true;map?.remove()}
- root.innerHTML=`<aside><h1>Explorar Pardilhó</h1>
+ root.innerHTML=`<aside><h1>Mapa</h1>
  <input type="search" placeholder="Procurar ruas e locais" aria-label="Procurar ruas e locais">
  <details class="atlasCats"><summary>Todas as categorias</summary><div role="group" aria-label="Categorias"><button type="button">Todas as categorias</button></div></details>
  <div class="summary" aria-live="polite">A carregar…</div><div class="results"></div></aside>
