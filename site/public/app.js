@@ -1,11 +1,11 @@
 const $=s=>document.querySelector(s)
 const pages={
  mapa:['Mapa','Mapa','mapa','Ruas, cafés, restaurantes, empresas, património e espaços públicos.'],
- memoria:['Memória','','','Histórias da vila, dos lugares e de quem os conhece.'],
+ memoria:['Memórias','','','Histórias da vila, dos lugares e de quem os conhece.'],
  dossies:['Dossiês','','','Questões em aberto sobre o território. Cada dossiê começa com perguntas a investigar.'],
  projeto:['O projeto','','','Pardilhó em Volta de Nós é uma iniciativa independente para conhecer a vila, reunir memórias dispersas e acompanhar as decisões que mudam o território.','Uma fotografia antiga pode ajudar a localizar um caminho. Uma conversa sobre esse caminho pode revelar o que mudou e levantar perguntas sobre o que aí vem. É essa ligação que queremos fazer entre o mapa, a memória e os dossiês.','Este protótipo usa imagens ilustrativas geradas por IA. Os textos são propostas editoriais para discussão.'],
- ribeiras:['As seis ribeiras','Memória','ria','Que nome se dava à ribeira mais próxima de tua casa? E por onde se chegava à água antes de haver estrada até à margem?','Para contar a história das seis ribeiras, queremos começar pelos percursos de quem as conhece. Uma fotografia, o nome de um barco ou a descrição de um cais podem ajudar a ligar uma memória a um ponto do mapa.'],
- campos:['Entre a terra e a água','Memória','agua','Onde acabava o campo e começava a margem? Na paisagem que se vê de cima há caminhos que só se conhecem a pé.','Queremos reunir recordações dos caminhos de acesso às terras, dos trabalhos de cada estação e dos nomes que as famílias davam a cada parcela.'],
+ ribeiras:['As seis ribeiras','Memórias','ria','Que nome se dava à ribeira mais próxima de tua casa? E por onde se chegava à água antes de haver estrada até à margem?','Para contar a história das seis ribeiras, queremos começar pelos percursos de quem as conhece. Uma fotografia, o nome de um barco ou a descrição de um cais podem ajudar a ligar uma memória a um ponto do mapa.'],
+ campos:['Entre a terra e a água','Memórias','agua','Onde acabava o campo e começava a margem? Na paisagem que se vê de cima há caminhos que só se conhecem a pé.','Queremos reunir recordações dos caminhos de acesso às terras, dos trabalhos de cada estação e dos nomes que as famílias davam a cada parcela.'],
  eco:['A expansão do Eco-Parque','Dossiês','eco','Que terrenos estão em estudo, que decisões já foram tomadas e o que pode mudar para quem vive em Pardilhó?','O primeiro passo é comparar as plantas municipais com os acessos previstos. Depois, identificar os percursos dos pesados e procurar medições de tráfego, ruído e qualidade do ar anteriores à expansão.'],
  ria:['O desassoreamento da Ria','Dossiês','ria','Que canais foram intervencionados e onde foram depositados os sedimentos?','Para perceber o que mudou nas ribeiras de Pardilhó, interessa cruzar os locais e as datas das intervenções com observações de quem navega nesses canais.']
 }
@@ -66,7 +66,7 @@ function route(){
  const [title,category,img,...text]=pages[id]
  inside.innerHTML='<a href="#">← Início</a>'+(category&&id!=='mapa'?'<small>'+category+' · Em preparação</small>':'')+'<h1>'+title+'</h1>'+text.map(t=>'<p>'+t+'</p>').join('')
  if(img)inside.innerHTML+='<img src="/'+img+'.webp" alt="">'
- inside.innerHTML+=list(id==='memoria'?group('Memória'):id==='dossies'?group('Dossiês'):['mapa','memoria','dossies'].filter(k=>k!==id))
+ inside.innerHTML+=list(id==='memoria'?group('Memórias'):id==='dossies'?group('Dossiês'):['mapa','memoria','dossies'].filter(k=>k!==id))
  inside.focus()
  }
  window.scrollTo(0,0)
