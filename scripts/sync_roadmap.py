@@ -25,18 +25,22 @@ def convert(rows):
         items.append(dict(id=ident, title=title, description=description, status=status, order=int(order)))
     return sorted(items, key=lambda x: (x["order"], x["id"]))
 
-def main():
-    credentials, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/spreadsheets.readonly"])
-    session = AuthorizedSession(credentials)
-    response = session.get(f"https://sheets.googleapis.com/v4/spreadsheets/{SHEET}/values/'Roadmap público'!A1:F100", timeout=30)
+def sync(session, tab, filename):
+    response = session.get(f"https://sheets.googleapis.com/v4/spreadsheets/{SHEET}/values/'{tab}'!A1:F100", timeout=30)
     if not response.ok:
         print("Sheets API:", response.status_code, response.text[:1000])
     response.raise_for_status()
     items = convert(response.json()["values"])
-    target = Path("docs/roadmap.json")
+    target = Path(filename)
     if target.exists() and json.loads(target.read_text())["items"] == items:
         return
     target.write_text(json.dumps({"updated": date.today().isoformat(), "items": items}, ensure_ascii=False, indent=2) + "\n")
+
+def main():
+    credentials, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/spreadsheets.readonly"])
+    session = AuthorizedSession(credentials)
+    sync(session, "Roadmap público", "docs/roadmap.json")
+    sync(session, "Transparência pública", "docs/transparencia.json")
 
 if __name__ == "__main__":
     main()
