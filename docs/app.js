@@ -343,39 +343,46 @@ function leituraAlbum(root,row){
  const key=category.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
  document.title=title+' · Memórias · Pardilhó'
  root.innerHTML=`<style>
- #inside .album-read{color:#232920;--green:#25493f;--rule:1px solid #bdb29d}
+ #inside .album-read{max-width:1160px;margin:auto;color:#302e27;--green:#25493f;--rule:1px solid #bdb29d}
  .album-read .edges{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:var(--rule);padding:13px 0;color:var(--green);font:14px DM,sans-serif}
  .album-read a:hover,.album-read summary:hover{text-decoration:underline;text-underline-offset:4px}
  #inside .album-read small{display:block;color:#855029;font:700 12px DM,sans-serif;letter-spacing:.13em;text-transform:uppercase;margin-top:24px}
- #inside .album-read h1{font:400 clamp(38px,4.7vw,72px)/1.01 Georgia,serif;letter-spacing:-.043em;margin:14px 0 18px;text-wrap:balance}
- #inside .album-read .deck{font:19px/1.42 DM,sans-serif;max-width:49ch;margin:0 0 25px}
- .album-read .spread{display:grid;grid-template-columns:51% 45%;gap:4%;align-items:start}
- #inside .album-read .prose p{font:20px/1.58 Georgia,serif;margin:0 0 1em}
- .album-read .prose p:first-child:first-letter{float:left;font:65px/.84 Georgia,serif;padding:5px 8px 0 0;color:var(--green)}
+ #inside .album-read h1{font:400 clamp(33px,3.55vw,52px)/1.1 Georgia,serif;letter-spacing:-.043em;margin:14px 0 18px;text-wrap:balance}
+ #inside .album-read .deck{font:17px/1.5 DM,sans-serif;max-width:60ch;margin:0 0 32px;color:#4f554a}
+ .album-read .spread{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:6%;align-items:start;grid-template-rows:auto 1fr;margin-bottom:24px}
+ .album-read .prose{grid-row:1/3;max-width:60ch}
+ #inside .album-read .prose p{font:18px/1.68 Georgia,serif;margin:0 0 1em;text-wrap:pretty}
+ #inside .album-read .prose h2{color:var(--green);font:400 26px/1.2 Georgia,serif;letter-spacing:-.02em;margin:28px 0 10px}
+ #inside .album-read .prose h2:before{content:'';display:block;width:36px;border-top:2px solid #ac6444;margin-bottom:12px}
+ .album-read .prose p:first-child:first-letter{float:left;font:54px/.92 Georgia,serif;padding:5px 8px 0 0;color:var(--green)}
  .album-read figure{background:#fffbef;padding:12px;box-shadow:0 4px 12px #50391a20;transform:rotate(-1.3deg);margin:6px;min-width:0}
  #inside .album-read img{display:block;width:100%;height:auto;margin:0}
  .album-read figcaption{font:12px/1.5 DM,sans-serif;color:#645c4d;padding-top:8px;text-align:left}
  .album-read figcaption a,.album-read details a{text-decoration:underline}
- .album-read .dates{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:12px 0 22px}
- .album-read .dates div{border-top:2px solid var(--green);padding:9px 0}
- .album-read .dates b{display:block;color:var(--green);font:32px Georgia,serif;margin-bottom:6px}
+ .album-read .dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(116px,100%),1fr));gap:14px;margin:28px 0 0;font:14px/1.4 DM,sans-serif}
+ .album-read .dates div{border-top:var(--rule);padding:9px 0}
+ .album-read .dates b{display:block;color:var(--green);font:23px Georgia,serif;margin-bottom:6px}
  .album-read details{flex:1;min-width:210px;line-height:1.6}
  .album-read summary{cursor:pointer}
- .album-read .more{border-top:var(--rule);font:21px Georgia,serif;align-items:start}
+ .album-read .more{border-top:var(--rule);font:17px/1.4 Georgia,serif;align-items:start}
  .album-read .more a{flex:1;min-width:200px}
- @media(max-width:760px){.album-read .spread{display:flex;flex-direction:column;gap:22px;align-items:stretch}.album-read figure{order:-1}.album-read .dates{gap:9px;font-size:12px}.album-read .dates b{font-size:21px}#inside .album-read .prose p{font-size:18px}}
+ @media(max-width:760px){.album-read .spread{display:flex;flex-direction:column;gap:22px;align-items:stretch}.album-read figure{order:-1}.album-read .dates{grid-template-columns:repeat(3,minmax(0,1fr));margin:0;gap:9px;font-size:12px}.album-read .dates b{font-size:21px}#inside .album-read .prose p{font-size:18px}}
  </style><article class="album-read">
  </article>`
  const page=root.querySelector('.album-read')
  const top=el(page,'div','','edges')
  el(top,'a','← Memórias / '+category).href='#memoria/'+key
  el(top,'span',Math.ceil(body.trim().split(/\s+/).length/220)+' min de leitura')
- el(page,'small',[category,place,date].filter(Boolean).join(' · '))
+ const published=/^\d{4}-\d{2}-\d{2}$/.test(date)?new Date(date+'T12:00:00Z').toLocaleDateString('pt-PT',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}):date
+ el(page,'small',[category,place,published].filter(Boolean).join(' · '))
  el(page,'h1',title)
  if(deck)el(page,'p',deck,'deck')
  const spread=el(page,'div','','spread'),prose=el(spread,'div','','prose')
  prose.style.whiteSpace='pre-line'
- for(const p of body.split(/\n\s*\n/))el(prose,'p',p)
+ for(const p of body.split(/\n\s*\n/)){
+  if(slug==='postal-da-ribeira'&&p.startsWith('Há também barcos'))el(prose,'h2','Os barcos e o estaleiro')
+  el(prose,'p',p)
+ }
  const parts=location.hash.split('/')
  if(parts[2]==='pessoa'&&parts[3]){
   let person=''
@@ -395,7 +402,7 @@ function leituraAlbum(root,row){
   el(el(fig,'figcaption',''),'a',source.title+' · '+source.author+' ↗').href=source.url
  }else wide()
  if(timeline){
- const dates=el(page,'div','','dates')
+ const dates=el(spread,'div','','dates')
  for(const line of timeline.split('\n')){
  const i=line.indexOf('|');if(i<1)continue
  const item=el(dates,'div','');el(item,'b',line.slice(0,i).trim());item.append(line.slice(i+1).split('|')[0].trim())
